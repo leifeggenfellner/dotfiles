@@ -47,6 +47,17 @@ Rules that come with the direction:
 - **Runes are random.** The password runes never encode the typed
   character.
 
+### Decided on 2026-12-03
+
+| Question | Answer |
+|---|---|
+| A new runtime-owned wallpaper scene with its own manifest key | Yes. Adding something new to the runtime is fine (S2) |
+| A `sunless` lock variant on the shared lock host (D-084, D-091) | Yes (S3) |
+| Ripples or parallax only | Ripples stay, but only on a bare workspace. When a window is open on that workspace, ripples stop |
+| Lock on several monitors | As LoTM: the theme renders on one screen, and the others get the plain black lock surface (`ThemeLock.qml`) |
+| Spike scope | One monitor first |
+| Popouts | New: a particle "threads" field under an opaque veil behind the bar popouts (S5) |
+
 ### Decisions still to confirm at Phase S1
 
 | Question | Recommendation |
@@ -157,7 +168,7 @@ The layout is centred on the scene:
 | Refused | Coral wash; runes turn coral and blur away; three rings spread from the field | "Wrong password" |
 | Caps Lock | Warning under the field, warn colour | "Caps Lock is on" |
 | Unlocking | All cores light and fall into the sun; fade to black over 450 ms | None |
-| Other monitors | Scene and clock, no field | Time |
+| Other monitors | The plain black lock surface, as LoTM does: `ThemeLock.qml` renders the theme only on the screen nearest the layout's centre (or `RICE_LOCK_OUTPUT`) | None |
 | Reduced motion | One still frame; no ripples, pulses or rune animation; instant fade | All |
 
 ### Spell runes
@@ -211,6 +222,7 @@ On unlock they flare in the accent.
 | Scene manifest key + validation | Nix contract | `_manifest-lib.nix`, `contracts/theme-manifest.md` (edit) |
 | Lock variant | theme | `themes/shadow-slave/lockscreen/sunless/{Main.qml,theme.conf}` |
 | Lock variant wiring | Nix | `rice/nix/shell.nix` (`rice-lock-screen`), `_manifest-lib.nix` `lockscreenVariants` (edit) |
+| Popout threads field | runtime | `runtime/quickshell/components/effects/ThreadField.qml`, mounted by `modules/bar/BarPopout.qml` (edit) |
 | Rune font | Nix package | `pkgs/sunless-runes/` (fontforge build), sources in `themes/shadow-slave/assets/runes/*.svg` |
 
 The boundary that matters: the **scene is a runtime capability selected
@@ -231,6 +243,9 @@ throughout.
 ### S0 — Spike: a live scene on the background layer (throwaway)
 
 Goal: answer the three unknowns before any theme work depends on them.
+It runs on **one monitor first**: the scene is created only for the
+screen named by `RICE_SCENE_OUTPUT`, or the focused one. Multi-monitor
+cost is measured only after the single-screen numbers hold.
 
 1. **Port the shader to Qt.** Translate the prototype to GLSL 440 for
    `qsb`: `#version 440`, a `std140` uniform block starting with
@@ -304,6 +319,12 @@ Validate:
 - **Cores follow workspaces.** `HyprState`'s active workspace on that
   monitor lights its core. Occupied workspaces hold a faint ember
   (glow 0.15). Workspaces above seven light nothing.
+- **Ripples only on a bare workspace** (decided). When the monitor's
+  active workspace has any window, the scene stops spawning ripples,
+  lets the live ones finish, and drops the pointer shadow. The swell and
+  parallax keep running in the gaps at the reduced rate S0 settled on.
+  On an empty workspace, everything runs. The window count comes from
+  `HyprState`.
 - **Policy** stays in `AmbientController`, which is the only owner. The
   scene renders when motion is enabled, reduced motion is off, ambient
   isn't off, nothing is fullscreen, the machine isn't on battery, and
@@ -343,7 +364,9 @@ Validate:
     (450 ms, 0 under reduced motion).
   - Caps Lock comes from the `keyboard.capsLock` shim.
   - The idle pause after 30 s matches LoTM's.
-  - Secondary monitors get no field.
+  - One screen only (decided): the scene, clock and field render on
+    `ThemeLock`'s primary screen, and every other output keeps the plain
+    black lock surface. The variant doesn't change this.
   - Runes use the SVG sources through `Shape`/`Image` until S4 lands.
 - **Fail-open.** If the shader fails, the lock shows the S1 still and
   stays fully usable. Never block on the effect.
@@ -377,7 +400,47 @@ Validate:
   keep the newest rune visible.
 - Reduced motion shows runes with no animation.
 
-### S5 — Identity (epic Phase B)
+### S5 — Popout threads: the Spell's weave behind the bar popouts
+
+This is the user's idea. Every bar popout (control centre, power, tray
+hatch, calendar) sits on a particles.js-style field: drifting motes
+joined by fine threads where they pass close. An opaque veil covers the
+field, so only a faint movement shows through. Threads reach toward the
+pointer in the accent. The prototype has a working version with a veil
+switch at 78, 86 and 94 %.
+
+- **Decision and contract.** Add a backdrop to the popout frame
+  settings LoTM already uses (`widgets.bar.settings.frame.popout`):
+  `backdrop = { kind = "threads"; tint = "fg.primary"; reach = "accent.primary"; veil = 0.86; count = 36; }`.
+  Tints are token refs; `count` and `veil` are clamped to the
+  motion-contract budgets. `kind` comes from a closed list
+  (`[ "threads" ]`). Popouts without a backdrop are unchanged.
+- **Runtime.** `components/effects/ThreadField.qml` is a `Canvas` (or
+  `Shape` if Canvas costs too much). Its parameters, from the
+  prototype:
+  - about 36 motes of 1–1.6 px drifting at 4–12 px/s and wrapping at
+    the edges;
+  - links under 90 px at 0.6 px, alpha `(1 − d/90)·0.55`;
+  - pointer links under 130 px in the reach colour;
+  - 30 fps.
+
+  `BarPopout.qml` mounts it under a `bg.elevated` rectangle at the veil
+  opacity and above the plate frame. `running` is true only while the
+  popout is open and visible.
+- **Motion rules.** Reduced motion shows one still frame. The field
+  fades in with the popout's own open transition and is never animated
+  separately.
+- **Theme.** Sunless sets the backdrop. LoTM and Cyberpunk stay
+  unchanged, though either could opt in later through data alone.
+
+Validate:
+- Headless popout frames with the field at rest and with the pointer
+  inside.
+- Profile CPU with the control centre open for 60 s on stickytop.
+- Contrast of the popout text over the 78 % veil, which is the weakest
+  setting, still meets AA.
+
+### S6 — Identity (epic Phase B)
 
 - Make the wallpaper stills original SVGs, rasterized by the build:
   Soul Sea, Forgotten Shore, Dark City, Crimson Spire.
@@ -386,7 +449,7 @@ Validate:
 - Commit a `preview.png` once the scene ships.
 - Verify the workspace names against the novel and settle them.
 
-### S6 — The Spell speaks (epic Phase C)
+### S7 — The Spell speaks (epic Phase C)
 
 - **Rune glance labels** (`[ESSENCE]`, `[SOUL]`, `[THREADS]`) go through
   the existing label settings in `widgets.<id>.settings`, as LoTM's
@@ -404,7 +467,7 @@ Validate:
     (`[Rank]`, `[Aspect: NixOS]`, `[Shadow Cores: n/7]`).
   - Neovim, btop, bat, yazi and cava from the existing generators.
 
-### S7 — Chrome and motion (epic Phase D)
+### S8 — Chrome and motion (epic Phase D)
 
 - **Window borders and motion** come from `tokens.chrome` and
   `tokens.motion.compositor` through the Hyprland adapter. Check the
@@ -415,7 +478,7 @@ Validate:
   ring drawn as progress. The Limine boot menu follows the tokens
   (D-092).
 
-### S8 — Sound and apps (epic Phases E, F)
+### S9 — Sound and apps (epic Phases E, F)
 
 - **Sound:** a sparse cue set (a Spell chime, a shadow step), muted by
   default (D-024).
@@ -432,6 +495,7 @@ Validate:
 | The lock breaks if the effect fails | Fail-soft still image; lock logic never waits on the scene; kill test in S3 |
 | Theme logic leaks into the runtime | The scene is a generic `kind` with token-ref tints; review against "no per-theme conditionals" |
 | Art reads as derivative or AI-made | Geometric, typographic stills only; the user reviews each one |
+| Popout particles distract or cost CPU | Opaque veil (theme-set, 78–94 %); 30 fps cap; runs only while open; still frame under reduced motion |
 | Lore details are wrong | Names marked as placeholders; verified in S5 |
 
 ## Out of scope
