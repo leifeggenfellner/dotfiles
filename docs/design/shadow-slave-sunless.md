@@ -41,9 +41,13 @@ Rules that come with the direction:
 - **Diegetic labels sit beside real values** (existing design law). The
   Spell's voice is flavour, and "Wrong password" or "Caps Lock is on"
   is always written out.
-- **Original art only.** Nothing is copied from the covers, the manhwa or
-  fan art. The art is geometric and mostly typographic: discs, a
-  horizon, rule lines.
+- **Art is geometric and mostly typographic** (decided): discs, a
+  horizon, rule lines, drawn as SVG in the repo. Where a phase needs a
+  real image, the user sources it. The repo is public, so every sourced
+  image needs a licence that allows redistribution (CC0, CC BY with
+  attribution in the theme README, or the user's own). Official covers,
+  manhwa panels and fan art stay out unless their artist grants that.
+  Each phase lists the images it needs, so sourcing can start early.
 - **Runes are random.** The password runes never encode the typed
   character.
 
@@ -58,15 +62,21 @@ Rules that come with the direction:
 | Spike scope | One monitor first |
 | Popouts | New: a particle "threads" field under an opaque veil behind the bar popouts (S5) |
 
-### Decisions still to confirm at Phase S1
+### Decided by the user (second round, 2026-12-03)
+
+| Question | Answer |
+|---|---|
+| Accent | **White flame.** Coral is reserved for danger |
+| Display name | **Sunless** (package dir stays `shadow-slave`) |
+| Radius | **Try `small = 0; medium = 0;` in S1**, fall back to 2 if a runtime component clips |
+| Art | **Geometric and mostly typographic**: a disc, a horizon, rule lines. Where a real image is needed, the user sources it (see the licence rule below) |
+
+### Still open
 
 | Question | Recommendation |
 |---|---|
-| Accent: white flame or crimson coral | White flame; coral reserved for danger |
-| Display name: "Sunless" or "Shadow Slave" | Sunless (package dir stays `shadow-slave`) |
-| Radius 0 everywhere | Try `small = 0; medium = 0;`, fall back to 2 if a runtime component clips |
-| Workspace region names | Placeholders below; verify against the novel |
-| Rune set | The original Spell runes, not Elder Futhark |
+| Workspace region names | Placeholders below; verify against the novel (S6) |
+| Rune set | The original Spell runes, not Elder Futhark (S4) |
 
 ## Design reference
 
@@ -450,6 +460,11 @@ Validate:
   `widgets.workspaces.settings`.
 - Commit a `preview.png` once the scene ships.
 - Verify the workspace names against the novel and settle them.
+- **Images:** none are required, because every still above is geometric
+  SVG. Optional extras the user could source: one or two dark seascape
+  or stone photographs as alternative wallpapers in the picker, and a
+  grain or paper texture if the SVG stills look too clean. Each one
+  must carry a redistributable licence (see Direction).
 
 ### S7 — The Spell speaks (epic Phase C)
 
