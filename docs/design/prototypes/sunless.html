@@ -837,7 +837,7 @@ form.lk-field:focus-within .lk-caret { opacity: 1; animation: blink 1.1s steps(1
     </div>
     <div class="caption-row">
       <div><b>Motes</b>About 36 per popout, 1–1.6 px, drifting at a few pixels a second. They wrap at the edges so the density never thins.</div>
-      <div><b>Threads</b>A 0.6 px line joins two motes closer than 90 px, fading with distance. That's the particles.js look, kept quiet.</div>
+      <div><b>Threads</b>A 0.9 px line joins any two motes closer than 110 px, fading with distance, so the field reads as a loose weave through the veil.</div>
       <div><b>Veil</b>An opaque layer of <code style="font-family:var(--mono);color:var(--fg)">bg.elevated</code> at 78 %, chosen on 3 December. The theme sets the strength; text never sits on bare particles.</div>
       <div><b>Cost</b>It draws only while open, at 30 fps. With reduced motion it's a single still frame.</div>
     </div>
@@ -1460,13 +1460,14 @@ form.lk-field:focus-within .lk-caret { opacity: 1; animation: blink 1.1s steps(1
       if (m.x < -10) m.x = w + 10; if (m.x > w + 10) m.x = -10;
       if (m.y < -10) m.y = h + 10; if (m.y > h + 10) m.y = -10;
     });
-    ctx.lineWidth = .6;
     for (var i = 0; i < motes.length; i++) {
+      ctx.lineWidth = .9;
       for (var j = i + 1; j < motes.length; j++) {
         var dx = motes[i].x - motes[j].x, dy = motes[i].y - motes[j].y, d = Math.sqrt(dx * dx + dy * dy);
-        if (d < 90) { ctx.strokeStyle = rgba(ash, (1 - d / 90) * .55); ctx.beginPath(); ctx.moveTo(motes[i].x, motes[i].y); ctx.lineTo(motes[j].x, motes[j].y); ctx.stroke(); }
+        if (d < 110) { ctx.strokeStyle = rgba(ash, (1 - d / 110) * .9); ctx.beginPath(); ctx.moveTo(motes[i].x, motes[i].y); ctx.lineTo(motes[j].x, motes[j].y); ctx.stroke(); }
       }
       if (ptr) {
+        ctx.lineWidth = .7;
         var px = motes[i].x - ptr.x, py = motes[i].y - ptr.y, pd = Math.sqrt(px * px + py * py);
         if (pd < 130) { ctx.strokeStyle = rgba(acc, (1 - pd / 130) * .9); ctx.beginPath(); ctx.moveTo(motes[i].x, motes[i].y); ctx.lineTo(ptr.x, ptr.y); ctx.stroke(); }
       }

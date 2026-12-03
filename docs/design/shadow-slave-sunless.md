@@ -405,8 +405,8 @@ Validate:
 This is the user's idea. Every bar popout (control centre, power, tray
 hatch, calendar) sits on a particles.js-style field: drifting motes
 joined by fine threads where they pass close. An opaque veil covers the
-field, so only a faint movement shows through. Threads reach toward the
-pointer in the accent. The prototype has a working version with a veil
+field, so only a faint movement shows through. Close motes are joined by
+threads, and threads reach toward the pointer in the accent. The prototype has a working version with a veil
 switch at 78, 86 and 94 %; the user chose **78 %** on 2026-12-03.
 
 - **Decision and contract.** Add a backdrop to the popout frame
@@ -420,7 +420,8 @@ switch at 78, 86 and 94 %; the user chose **78 %** on 2026-12-03.
   prototype:
   - about 36 motes of 1–1.6 px drifting at 4–12 px/s and wrapping at
     the edges;
-  - links under 90 px at 0.6 px, alpha `(1 − d/90)·0.55`;
+  - mote-to-mote threads under 110 px at 0.9 px, alpha `(1 − d/110)·0.9`
+    (strong enough to read through the 78 % veil);
   - pointer links under 130 px in the reach colour;
   - 30 fps.
 
