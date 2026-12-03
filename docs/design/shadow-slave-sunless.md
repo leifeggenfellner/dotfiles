@@ -70,13 +70,9 @@ Rules that come with the direction:
 | Display name | **Sunless** (package dir stays `shadow-slave`) |
 | Radius | **Try `small = 0; medium = 0;` in S1**, fall back to 2 if a runtime component clips |
 | Art | **Geometric and mostly typographic**: a disc, a horizon, rule lines. Where a real image is needed, the user sources it (see the licence rule below) |
+| Rune set | **The original Spell runes** (S4); Elder Futhark is not used |
+| Workspace names | **Start with the seven placeholders**; the user checks them against the novel before S6 |
 
-### Still open
-
-| Question | Recommendation |
-|---|---|
-| Workspace region names | Placeholders below; verify against the novel (S6) |
-| Rune set | The original Spell runes, not Elder Futhark (S4) |
 
 ## Design reference
 
@@ -124,8 +120,8 @@ sets every real label and value. Mono is for rune names in uppercase
 tracking and for numbers in tabular figures. None of these overlap with
 LoTM's Cinzel and Inter.
 
-**Workspaces.** There are seven, one per core. The names are
-placeholders to verify: Forgotten Shore, Dark City, Crimson Spire,
+**Workspaces.** There are seven, one per core. Start with these names
+(decided); the user checks them against the novel before S6: Forgotten Shore, Dark City, Crimson Spire,
 Chained Isles, Tomb of Ariel, Godgrave, Bastion.
 
 **Shared seven-step scale.** Volume, brightness and battery meters use
@@ -459,7 +455,7 @@ Validate:
 - Add workspace icons in `assets/icons/` as low-opacity core glyphs in
   `widgets.workspaces.settings`.
 - Commit a `preview.png` once the scene ships.
-- Verify the workspace names against the novel and settle them.
+- Apply any name changes from the user's check of the novel.
 - **Images:** none are required, because every still above is geometric
   SVG. Optional extras the user could source: one or two dark seascape
   or stone photographs as alternative wallpapers in the picker, and a
