@@ -407,11 +407,11 @@ hatch, calendar) sits on a particles.js-style field: drifting motes
 joined by fine threads where they pass close. An opaque veil covers the
 field, so only a faint movement shows through. Threads reach toward the
 pointer in the accent. The prototype has a working version with a veil
-switch at 78, 86 and 94 %.
+switch at 78, 86 and 94 %; the user chose **78 %** on 2026-12-03.
 
 - **Decision and contract.** Add a backdrop to the popout frame
   settings LoTM already uses (`widgets.bar.settings.frame.popout`):
-  `backdrop = { kind = "threads"; tint = "fg.primary"; reach = "accent.primary"; veil = 0.86; count = 36; }`.
+  `backdrop = { kind = "threads"; tint = "fg.primary"; reach = "accent.primary"; veil = 0.78; count = 36; }`.
   Tints are token refs; `count` and `veil` are clamped to the
   motion-contract budgets. `kind` comes from a closed list
   (`[ "threads" ]`). Popouts without a backdrop are unchanged.
@@ -437,8 +437,9 @@ Validate:
 - Headless popout frames with the field at rest and with the pointer
   inside.
 - Profile CPU with the control centre open for 60 s on stickytop.
-- Contrast of the popout text over the 78 % veil, which is the weakest
-  setting, still meets AA.
+- Contrast of the popout text over the chosen 78 % veil meets AA, with
+  the pointer threads at full strength behind it. If it fails, raise
+  the veil, not the text colour.
 
 ### S6 — Identity (epic Phase B)
 
@@ -495,7 +496,7 @@ Validate:
 | The lock breaks if the effect fails | Fail-soft still image; lock logic never waits on the scene; kill test in S3 |
 | Theme logic leaks into the runtime | The scene is a generic `kind` with token-ref tints; review against "no per-theme conditionals" |
 | Art reads as derivative or AI-made | Geometric, typographic stills only; the user reviews each one |
-| Popout particles distract or cost CPU | Opaque veil (theme-set, 78–94 %); 30 fps cap; runs only while open; still frame under reduced motion |
+| Popout particles distract or cost CPU | Opaque veil (78 %, theme-set); 30 fps cap; runs only while open; still frame under reduced motion |
 | Lore details are wrong | Names marked as placeholders; verified in S5 |
 
 ## Out of scope

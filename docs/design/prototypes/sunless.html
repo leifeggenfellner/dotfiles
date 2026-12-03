@@ -436,7 +436,7 @@ form.lk-field:focus-within .lk-caret { opacity: 1; animation: blink 1.1s steps(1
 .pop-bar .open { color: var(--fg); border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
 .popout { position: relative; width: min(360px, 100%); margin-top: -1px; border: 1px solid var(--line-strong); border-top-color: var(--accent); overflow: hidden; }
 .popout canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.popout .veil { position: absolute; inset: 0; background: var(--elevated); opacity: var(--veil, .86); transition: opacity .3s; }
+.popout .veil { position: absolute; inset: 0; background: var(--elevated); opacity: var(--veil, .78); transition: opacity .3s; }
 .popout .content { position: relative; padding: 18px 18px 16px; display: grid; gap: 14px; }
 .pop-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .pop-head h3 { font-size: 1.35rem; }
@@ -812,8 +812,8 @@ form.lk-field:focus-within .lk-caret { opacity: 1; animation: blink 1.1s steps(1
       <h2>Popouts: the Spell's threads</h2>
       <p>Every dropdown from the bar hangs over a field of drifting motes joined by fine threads where they pass close, like the Spell's weave seen through a veil. An opaque layer sits on top, so only a faint movement shows through and the controls stay easy to read. Move the pointer inside the panel and threads reach toward it in the accent. The field runs only while a popout is open.</p>
       <div class="accent-switch" role="group" aria-label="Veil opacity">
-        <button type="button" data-veil=".78" aria-pressed="false">Veil 78%</button>
-        <button type="button" data-veil=".86" aria-pressed="true">Veil 86%</button>
+        <button type="button" data-veil=".78" aria-pressed="true">Veil 78%</button>
+        <button type="button" data-veil=".86" aria-pressed="false">Veil 86%</button>
         <button type="button" data-veil=".94" aria-pressed="false">Veil 94%</button>
       </div>
     </div>
@@ -838,7 +838,7 @@ form.lk-field:focus-within .lk-caret { opacity: 1; animation: blink 1.1s steps(1
     <div class="caption-row">
       <div><b>Motes</b>About 36 per popout, 1–1.6 px, drifting at a few pixels a second. They wrap at the edges so the density never thins.</div>
       <div><b>Threads</b>A 0.6 px line joins two motes closer than 90 px, fading with distance. That's the particles.js look, kept quiet.</div>
-      <div><b>Veil</b>An opaque layer of <code style="font-family:var(--mono);color:var(--fg)">bg.elevated</code> at about 86 %. The theme sets the strength; text never sits on bare particles.</div>
+      <div><b>Veil</b>An opaque layer of <code style="font-family:var(--mono);color:var(--fg)">bg.elevated</code> at 78 %, chosen on 3 December. The theme sets the strength; text never sits on bare particles.</div>
       <div><b>Cost</b>It draws only while open, at 30 fps. With reduced motion it's a single still frame.</div>
     </div>
   </div>
