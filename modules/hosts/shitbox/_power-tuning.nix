@@ -52,51 +52,42 @@
   # resume or dock hand-off (seen on the TB4 G6 dock) and never restores
   # it; the GPU then sits at ~150 MHz and page flips stall. On AC, raise
   # the limits back to the 165H's 28 W base. Never lowers a limit.
+  #
+  # The EC can re-clamp minutes after the event (seen 2026-12-04: raised
+  # at 13:22, back at 20 W hours later), so a timer re-checks every
+  # minute. The udev rules above still start it at once on AC/dock
+  # changes. Each run is a few sysfs reads; on battery it exits at once.
   systemd.services.rapl-floor = {
     description = "Restore RAPL MMIO power limit floor on AC";
-    after = [
-      "suspend.target"
-      "hibernate.target"
-      "hybrid-sleep.target"
-      "suspend-then-hibernate.target"
-    ];
-    wantedBy = [
-      "multi-user.target"
-      "suspend.target"
-      "hibernate.target"
-      "hybrid-sleep.target"
-      "suspend-then-hibernate.target"
-    ];
     path = [ pkgs.coreutils ];
     serviceConfig = {
-      # Not oneshot: the script sleeps ~30 s, and a oneshot would hold
-      # multi-user.target (and so graphical.target and the session) for it.
-      Type = "exec";
+      Type = "oneshot";
       ExecStart = pkgs.writeShellScript "rapl-floor" ''
         floor=28000000
         zone=/sys/class/powercap/intel-rapl-mmio:0
 
-        apply() {
-          [ "$(cat /sys/class/power_supply/AC/online 2>/dev/null)" = 1 ] || return 0
-          # 0 = long_term, 1 = short_term.
-          for i in 0 1; do
-            limit=$zone/constraint_''${i}_power_limit_uw
-            [ -w "$limit" ] || continue
-            current=$(cat "$limit")
-            if [ "$current" -lt "$floor" ]; then
-              echo "Raising $(cat $zone/constraint_''${i}_name) from $current to $floor uW"
-              echo "$floor" > "$limit"
-            fi
-          done
-        }
-
-        # The EC applies its own limit a few seconds after the event, so
-        # check once it has settled and again later in case it re-clamps.
-        sleep 5
-        apply
-        sleep 25
-        apply
+        [ "$(cat /sys/class/power_supply/AC/online 2>/dev/null)" = 1 ] || exit 0
+        # 0 = long_term, 1 = short_term.
+        for i in 0 1; do
+          limit=$zone/constraint_''${i}_power_limit_uw
+          [ -w "$limit" ] || continue
+          current=$(cat "$limit")
+          if [ "$current" -lt "$floor" ]; then
+            echo "Raising $(cat $zone/constraint_''${i}_name) from $current to $floor uW"
+            echo "$floor" > "$limit"
+          fi
+        done
       '';
+    };
+  };
+
+  systemd.timers.rapl-floor = {
+    description = "Re-check the RAPL MMIO power limit floor every minute";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "30s";
+      OnUnitActiveSec = "1min";
+      AccuracySec = "10s";
     };
   };
 
