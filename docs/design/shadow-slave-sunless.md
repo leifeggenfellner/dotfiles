@@ -221,15 +221,15 @@ On unlock they flare in the accent.
 | Theme package | theme | `modules/rice/themes/shadow-slave/{_theme.nix,README.md,assets/}` |
 | Legacy palette entry | Nix | `modules/rice/nix/_legacy-palettes.nix` (edit) |
 | Manifest checks | Nix | `modules/rice/nix/_manifest-validation-check.nix` (edit) |
-| Soul Sea shader | runtime (D-028) | `runtime/quickshell/components/effects/shaders/soul-sea.frag` |
-| Scene component | runtime | `runtime/quickshell/components/effects/SoulSea.qml` |
-| Desktop wallpaper surface | runtime | `runtime/quickshell/modules/wallpapers/WallpaperScene.qml`, wired in `shell.qml` |
-| Scene policy (pause/resume) | runtime | `modules/ambient/AmbientController.qml` (edit) |
-| Scene manifest key + validation | Nix contract | `_manifest-lib.nix`, `contracts/theme-manifest.md` (edit) |
-| Lock variant | theme | `themes/shadow-slave/lockscreen/sunless/{Main.qml,theme.conf}` |
-| Lock variant wiring | Nix | `rice/nix/shell.nix` (`rice-lock-screen`), `_manifest-lib.nix` `lockscreenVariants` (edit) |
-| Popout threads field | runtime | `runtime/quickshell/components/effects/ThreadField.qml`, mounted by `modules/bar/BarPopout.qml` (edit) |
-| Rune font | Nix package | `pkgs/sunless-runes/` (fontforge build), sources in `themes/shadow-slave/assets/runes/*.svg` |
+| Soul Sea shader | runtime (D-028) | `modules/rice/runtime/quickshell/components/effects/shaders/soul-sea.frag` |
+| Scene component | runtime | `modules/rice/runtime/quickshell/components/effects/SoulSea.qml` |
+| Desktop wallpaper surface | runtime | `modules/rice/runtime/quickshell/modules/wallpapers/WallpaperScene.qml`, wired in `shell.qml` |
+| Scene policy (pause/resume) | runtime | `modules/rice/runtime/quickshell/modules/ambient/AmbientController.qml` (edit) |
+| Scene manifest key + validation | Nix contract | `modules/rice/nix/_manifest-lib.nix`, `docs/architecture/contracts/theme-manifest.md` (edit) |
+| Lock variant | theme | `modules/rice/themes/shadow-slave/lockscreen/sunless/{Main.qml,theme.conf}` |
+| Lock variant wiring | Nix | `modules/rice/nix/shell.nix` (`rice-lock-screen`), `_manifest-lib.nix` `lockscreenVariants` (edit) |
+| Popout threads field | runtime | `modules/rice/runtime/quickshell/components/effects/ThreadField.qml`, mounted by `modules/rice/runtime/quickshell/modules/bar/BarPopout.qml` (edit) |
+| Rune font | Nix package | `pkgs/sunless-runes/` (fontforge build), sources in `modules/rice/themes/shadow-slave/assets/runes/*.svg` |
 
 The boundary that matters: the **scene is a runtime capability selected
 by data**. The theme says "soul-sea, seven cores, these tints". The
@@ -268,8 +268,9 @@ cost is measured only after the single-screen numbers hold.
 3. **Measure pointer delivery.** Find out where events arrive: an empty
    workspace, gaps between tiled windows, beside a floating window, and
    behind a fullscreen window.
-4. **Measure cost** on both hosts. Stickytop is the laptop, so use
-   `intel_gpu_top` / `nvtop` and `powertop` there. Compare full and
+4. **Measure cost** on shitbox, the daily-driver laptop (Intel Arc
+   iGPU, battery). Use `intel_gpu_top` and `powertop`, pulled in with
+   `nix shell` rather than added to the config. Compare full and
    half resolution (`layer.enabled` with `layer.textureSize` at half the
    screen size), 60 vs 30 fps (drive time from a 33 ms `Timer`, not
    `FrameAnimation`), and visible vs covered.
@@ -278,7 +279,7 @@ Exit criteria, written into the decision for S2:
 - Pointer events arrive in gaps and on empty workspaces.
 - A covered or paused scene costs nothing: no frames are requested.
 - At half resolution and 30 fps, the visible scene stays under about
-  5 % GPU busy on stickytop. If it doesn't, the fallback is parallax
+  5 % GPU busy on shitbox. If it doesn't, the fallback is parallax
   only with no ripples, then 20 fps, then a still frame. Record which
   one shipped.
 
@@ -443,7 +444,7 @@ switch at 78, 86 and 94 %; the user chose **78 %** on 2026-12-03.
 Validate:
 - Headless popout frames with the field at rest and with the pointer
   inside.
-- Profile CPU with the control centre open for 60 s on stickytop.
+- Profile CPU with the control centre open for 60 s on shitbox.
 - Contrast of the popout text over the chosen 78 % veil meets AA, with
   the pointer threads at full strength behind it. If it fails, raise
   the veil, not the text colour.
