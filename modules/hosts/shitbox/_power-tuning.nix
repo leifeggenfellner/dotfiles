@@ -62,6 +62,9 @@
     path = [ pkgs.coreutils ];
     serviceConfig = {
       Type = "oneshot";
+      # Mute systemd's start/finish lines (info) for the per-minute runs;
+      # a raise is logged at warning via the <4> prefix and still shows.
+      LogLevelMax = "notice";
       ExecStart = pkgs.writeShellScript "rapl-floor" ''
         floor=28000000
         zone=/sys/class/powercap/intel-rapl-mmio:0
@@ -73,7 +76,7 @@
           [ -w "$limit" ] || continue
           current=$(cat "$limit")
           if [ "$current" -lt "$floor" ]; then
-            echo "Raising $(cat $zone/constraint_''${i}_name) from $current to $floor uW"
+            echo "<4>Raising $(cat $zone/constraint_''${i}_name) from $current to $floor uW"
             echo "$floor" > "$limit"
           fi
         done
