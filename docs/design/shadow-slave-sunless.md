@@ -1,6 +1,6 @@
 # Sunless: the Shadow Slave theme
 
-Status: **designed, not started**. The direction was drafted and approved
+Status: **in progress**. S0 (spike) and S1 (foundation, D-093) are done; next is S2. The direction was drafted and approved
 by the user on 2026-12-03. Tracking epic: #96. The interactive prototype
 is `docs/design/prototypes/sunless.html` (open it in a browser; the live
 sea needs WebGL). The same page is published as a private artifact:
@@ -99,7 +99,7 @@ tokens.motion = {
   easings   = { standard = "OutCubic"; enter = "OutQuint"; exit = "InCubic"; emphasis = "OutExpo"; };
   intensity = "calm"; ambient = true;
   compositor = { windowsIn = "popin 96%"; windowsOut = "popin 98%";
-                 workspaces = "fade"; layers = "fade"; borderSweep = "off"; };
+                 workspaces = "fade"; layers = "fade"; borderFade = "off"; };
 };
 tokens.chrome.border = { active = [ "accent.primary" ]; angle = 0; };
 tokens.effects.layers = [

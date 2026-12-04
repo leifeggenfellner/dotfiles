@@ -6,9 +6,11 @@ let
   themeDirs = {
     cyberpunk = ../themes/cyberpunk;
     lotm = ../themes/lotm;
+    shadow-slave = ../themes/shadow-slave;
   };
   cyberpunk = import (themeDirs.cyberpunk + "/_theme.nix");
   lotm = import (themeDirs.lotm + "/_theme.nix");
+  sunless = import (themeDirs.shadow-slave + "/_theme.nix");
 
   removeAtPath = path: attrs:
     let key = builtins.head path; in
@@ -70,10 +72,14 @@ let
       activeBorder = "#c79a3a";
       inactiveBorder = "#2a211a";
     };
+    shadow-slave = {
+      activeBorder = "#f4efe4";
+      inactiveBorder = "#121217";
+    };
   };
 
   validThemes =
-    lib.mapAttrsToList evaluates { inherit cyberpunk lotm; }
+    lib.mapAttrsToList evaluates { inherit cyberpunk lotm; shadow-slave = sunless; }
     ++ [
       (evaluates "cyberpunk"
         (setAtPath [ "palette" "custom" "brand" ] "#123456" cyberpunk))
@@ -206,6 +212,9 @@ let
 
   invalidResults = map (evaluates "cyberpunk") invalidThemes
     ++ [
+    # Sunless: the border sweep is "once" or absent, never "off".
+    (evaluates "shadow-slave"
+      (setAtPath [ "tokens" "motion" "compositor" "borderSweep" ] "off" sunless))
     (evaluates "lotm"
       (setAtPath [ "plugins" ]
         [ ((builtins.head lotm.plugins) // { custom = true; }) ]

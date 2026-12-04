@@ -937,7 +937,25 @@ let
             (builtins.readDir src)))))
     else [ ];
   globImages = globMedia imageExts;
-  wallpapers = globImages "wallpapers";
+  # SVG wallpapers (D-093) are rendered to PNG at 3840 px wide by the
+  # raster pipeline (D-011) and listed after the image files; the SVG
+  # stays the only source in the repo.
+  wallpaperSvgs =
+    let src = themeDir + "/assets/wallpapers"; in
+    if builtins.pathExists src then
+      lib.naturalSort
+        (lib.filter (n: lib.hasSuffix ".svg" (lib.toLower n))
+          (lib.attrNames (lib.filterAttrs (_: t: t == "regular") (builtins.readDir src))))
+    else [ ];
+  wallpaperRaster = pkgs.runCommand "rice-${themeName}-wallpapers"
+    { nativeBuildInputs = [ pkgs.resvg ]; } ''
+    mkdir -p $out
+    ${lib.concatMapStrings (f: ''
+      resvg --width 3840 "${assetsRoot}/wallpapers/${f}" "$out/${lib.removeSuffix ".svg" f}.png"
+    '') wallpaperSvgs}
+  '';
+  wallpapers = globImages "wallpapers"
+    ++ map (f: "${wallpaperRaster}/${lib.removeSuffix ".svg" f}.png") wallpaperSvgs;
   lockscreen = globImages "lockscreen"; # lock-screen uses entry [0]
   lockscreenVideos = globMedia videoExts "lockscreen";
 

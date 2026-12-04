@@ -1498,3 +1498,16 @@ Spike for the Shadow Slave theme (#96, #97); results in S0 of
 - ✅ Half resolution at 30 fps costs 2.5 % of the render engine plus 1–3
   points of compositing; paused costs nothing.
 - Verified: on shitbox, eDP-1, per-process `drm-engine-render`; lint.
+
+## Phase 79 — Sunless S1: the theme exists ✅
+
+Concretized as D-093; S1 of `docs/design/shadow-slave-sunless.md` (#98).
+
+- ✅ `themes/shadow-slave` (Sunless): tokens, one white-flame light,
+  radius 0, Cormorant Garamond / IBM Plex Sans, legacy palette.
+- ✅ The still Soul Sea: `soul_sea.svg`, rendered at build; SVG
+  wallpapers now render for any theme.
+- ✅ Seven workspace cores (SVG disc, placeholder names).
+- Verified: flake check (manifest validation, boot console contrast,
+  lint); LoTM and Cyberpunk manifests unchanged; live switch on shitbox.
+- Next: S2, the live wallpaper scene.

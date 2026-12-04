@@ -2335,6 +2335,39 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
   verified on a real boot.
 - Why: the user asked for a themed boot-option menu.
 
+### D-093 — Sunless, the third bundled theme; SVG wallpapers render at build
+
+- Date: 2026-12-04 · Status: active · Extends D-011, D-019
+- Adds `modules/rice/themes/shadow-slave/` (display name **Sunless**),
+  drawn from *Shadow Slave*: a dark sea under a black sun with seven
+  cores. Design brief and plan: `docs/design/shadow-slave-sunless.md`;
+  epic #96, this phase #98.
+- Settled with the user on 2026-12-03:
+  - accent `accent.primary` is a white flame and the only light; coral
+    (`accent.tertiary`, `state.danger`) is for danger only;
+  - radius 0 for `small` and `medium` (`large` 2), falling back to 2 if
+    a runtime component clips;
+  - art is geometric and typographic SVG in the repo; any real image
+    must be redistributable (the repo is public);
+  - the password runes (S4) are original Spell runes, never encoding
+    the typed character;
+  - the seven workspace names are placeholders until the user checks
+    them against the novel (before S6).
+- `mkThemeManifest` now renders every `.svg` in `assets/wallpapers/` to
+  a 3840 px PNG with resvg and appends it to `assets.wallpapers` after
+  the image files. The SVG is the only file in the repo (D-011); themes
+  without SVG wallpapers build nothing extra, so the LoTM and Cyberpunk
+  manifests are byte-identical.
+- Sunless ships tokens, `palette.legacy`, the still `soul_sea.svg`
+  wallpaper and seven workspace cores, drawn as an SVG disc rather
+  than a glyph so the disc lands on whole pixels in its slot. The lock stays the rice-native
+  variant until S3; the live scene comes in S2.
+- Verified: `rice-manifest-validation` (Sunless valid, plus a negative
+  case: `borderSweep = "off"`); LoTM and Cyberpunk manifests hash the
+  same as before; shitbox builds; live switch between all three themes.
+- Why: the user wants a Shadow Slave desktop, and a third theme tests
+  that the framework stays theme-blind.
+
 ---
 
 ## Legacy imports

@@ -105,6 +105,7 @@ and exposes it exclusively through the `Theme` facade.
     # wallpapers is NOT declared here (D-019): assets/wallpapers/ is
     # globbed at build (png/jpg/jpeg/webp, sorted) into
     # assets.wallpapers as store paths; may be empty; never hand-listed.
+    # .svg files there are rendered to 3840 px PNGs and appended (D-093).
     # Likewise assets/lockscreen/ → assets.lockscreen (D-020, optional):
     # the lock-screen script uses entry [0] as the lock background,
     # falling back to the live wallpaper when absent.

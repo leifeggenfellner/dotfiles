@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- A Shadow Core for the workspace strip: a geometric disc, centred
+       exactly in its box (a text glyph lands a pixel off). White flame,
+       accent.primary; the runtime dims idle cores by opacity. -->
+  <circle cx="24" cy="24" r="24" fill="#f4efe4"/>
+</svg>

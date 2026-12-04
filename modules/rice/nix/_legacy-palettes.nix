@@ -5,4 +5,5 @@
 {
   lotm = (import ../themes/lotm/_theme.nix).palette.legacy;
   cyberpunk = (import ../themes/cyberpunk/_theme.nix).palette.legacy;
+  shadow-slave = (import ../themes/shadow-slave/_theme.nix).palette.legacy;
 }
