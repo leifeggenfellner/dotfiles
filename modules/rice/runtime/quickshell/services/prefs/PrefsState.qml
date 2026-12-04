@@ -15,10 +15,10 @@ import Quickshell.Io
 // WallpaperCommands supplies Theme.activeName.
 //
 //   state:    available, lastWallpaper(theme),
-//             reduceMotion, ambientMode ("auto" | "off"),
+//             reduceMotion, ambientMode ("auto" | "off"), liveWallpaper,
 //             soundMuted, soundOff[], soundscape, doNotDisturb, extra(namespace, key, fallback)
 //   commands: recordWallpaper(theme, path),
-//             setReduceMotion(on), setAmbientMode(mode),
+//             setReduceMotion(on), setAmbientMode(mode), setLiveWallpaper(on),
 //             setSoundMuted(on), setSoundCue(cue, on), setSoundscape(on),
 //             setDoNotDisturb(on),
 //             setExtra(namespace, key, value),
@@ -48,6 +48,8 @@ Item {
     // AmbientController, which pushes them onto ShellState.
     readonly property bool reduceMotion: (_data.motion ?? {}).reduce ?? false
     readonly property string ambientMode: (_data.motion ?? {}).ambient ?? "auto"
+    // Live wallpaper scene (D-094); on by default, S0 held its budget.
+    readonly property bool liveWallpaper: (_data.motion ?? {}).scene ?? true
     readonly property bool soundMuted: (_data.sound ?? {}).muted ?? true
     // Cues silenced one by one (D-057); absent means every cue plays.
     readonly property var soundOff: (_data.sound ?? {}).off ?? []
@@ -65,6 +67,10 @@ Item {
             return;
         }
         _writeMotion("ambient", mode);
+    }
+
+    function setLiveWallpaper(on) {
+        _writeMotion("scene", !!on);
     }
 
     function setSoundMuted(on) {

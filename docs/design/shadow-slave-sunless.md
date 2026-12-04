@@ -1,6 +1,6 @@
 # Sunless: the Shadow Slave theme
 
-Status: **in progress**. S0 (spike) and S1 (foundation, D-093) are done; next is S2. The direction was drafted and approved
+Status: **in progress**. S0 (spike), S1 (foundation, D-093) and S2 (live wallpaper, D-094) are done; next is S3. The direction was drafted and approved
 by the user on 2026-12-03. Tracking epic: #96. The interactive prototype
 is `docs/design/prototypes/sunless.html` (open it in a browser; the live
 sea needs WebGL). The same page is published as a private artifact:
@@ -410,6 +410,12 @@ Validate:
   under a fullscreen window, the battery behaviour, and the GPU numbers
   from S0 again.
 - Check that LoTM and Cyberpunk still use `awww` and look unchanged.
+
+S2 shipped as D-094 with three changes from this plan: the scene sits
+on the bottom layer (awww shares the background layer, and the later
+surface wins), there is no `cores` key (the shader always draws seven),
+and the shader gained shadow strings (filaments and one thread per
+core). Live cost on shitbox: about 4 % of the render engine.
 
 ### S3 — The Sunless lock variant
 

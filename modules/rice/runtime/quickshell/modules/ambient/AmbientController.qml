@@ -57,6 +57,28 @@ Item {
 
     readonly property int lockHandoffDelay: PrefsState.reduceMotion ? 0 : 90
 
+    // ── Live wallpaper scene (D-094) ──────────────────────────
+    // Mounted whenever the theme declares a scene and the pref is on;
+    // the still frame it holds costs nothing. It may animate only
+    // under the same gates as ambience, and per screen only while the
+    // desktop is exposed: a bare workspace, or the pointer over the
+    // scene in the last `sceneGraceMs` (beside a floating window).
+    readonly property bool sceneMountAllowed: Theme.wallpaperScene !== null && PrefsState.liveWallpaper
+    readonly property bool sceneAllowed: governor.sceneMountAllowed && Theme.motion.enabled && !PrefsState.reduceMotion && PrefsState.ambientMode !== "off" && !PowerState.onBattery && !HyprState.anyFullscreen && !governor.locked
+    readonly property int sceneGraceMs: 10000
+    // screen name → epoch ms until which a recent hover keeps it exposed.
+    property var _sceneGrace: ({})
+    property var _sceneHoverWas: ({})
+
+    function _sceneExposed(screenName) {
+        const ws = HyprState.activeWorkspaceForScreen(screenName);
+        if ((HyprState.workspaceWindows[ws] ?? 0) === 0)
+            return true;
+        if (ShellState.sceneHover[screenName] ?? false)
+            return true;
+        return (governor._sceneGrace[screenName] ?? 0) > Date.now();
+    }
+
     function parseToggle(value) {
         const normalized = String(value).toLowerCase();
         return normalized === "on" || normalized === "true" || normalized === "1" || normalized === "yes";
@@ -90,6 +112,62 @@ Item {
         target: ShellState
         property: "ambientActive"
         value: governor.ambientAllowed
+    }
+
+    Binding {
+        target: ShellState
+        property: "sceneMounted"
+        value: governor.sceneMountAllowed
+    }
+
+    Binding {
+        target: ShellState
+        property: "sceneRunning"
+        value: {
+            const out = {};
+            for (const screen of Quickshell.screens)
+                out[screen.name] = governor.sceneAllowed && governor._sceneExposed(screen.name);
+            return out;
+        }
+    }
+
+    // Hover ending starts that screen's grace period; the timer ticks
+    // only while a grace period is pending, and re-evaluates the
+    // verdict when it lapses.
+    Connections {
+        target: ShellState
+        function onSceneHoverChanged() {
+            const next = Object.assign({}, governor._sceneGrace);
+            let started = false;
+            for (const name in ShellState.sceneHover) {
+                const now = ShellState.sceneHover[name] ?? false;
+                if (!now && (governor._sceneHoverWas[name] ?? false)) {
+                    next[name] = Date.now() + governor.sceneGraceMs;
+                    started = true;
+                }
+            }
+            governor._sceneHoverWas = Object.assign({}, ShellState.sceneHover);
+            if (started) {
+                governor._sceneGrace = next;
+                sceneGraceTimer.restart();
+            }
+        }
+    }
+
+    Timer {
+        id: sceneGraceTimer
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            const now = Date.now();
+            const next = {};
+            for (const name in governor._sceneGrace)
+                if (governor._sceneGrace[name] > now)
+                    next[name] = governor._sceneGrace[name];
+            governor._sceneGrace = next;
+            if (Object.keys(next).length === 0)
+                stop();
+        }
     }
 
     Soundscape {
@@ -157,6 +235,13 @@ Item {
                 idleApproaching: ShellState.idleApproaching,
                 lockInFlight: governor.lockInFlight,
                 locked: governor.locked,
+                scene: {
+                    declared: Theme.wallpaperScene !== null,
+                    pref: PrefsState.liveWallpaper,
+                    allowed: governor.sceneAllowed,
+                    running: ShellState.sceneRunning,
+                    hover: ShellState.sceneHover
+                },
                 soundscape: {
                     enabled: PrefsState.soundscape,
                     allowed: governor.soundscapeAllowed,
@@ -173,6 +258,10 @@ Item {
         // The sound bed is opt-in: setSoundscape on (needs sound unmuted).
         function setSoundscape(v: string): void {
             PrefsState.setSoundscape(governor.parseToggle(v));
+        }
+        // The live wallpaper scene (D-094): setLiveWallpaper off|on.
+        function setLiveWallpaper(v: string): void {
+            PrefsState.setLiveWallpaper(governor.parseToggle(v));
         }
         function setReduceMotion(v: string): void {
             PrefsState.setReduceMotion(governor.parseToggle(v));

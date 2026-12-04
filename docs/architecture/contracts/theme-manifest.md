@@ -110,6 +110,14 @@ and exposes it exclusively through the `Theme` facade.
     # the lock-screen script uses entry [0] as the lock background,
     # falling back to the live wallpaper when absent.
     lockscreenVariant = "default"; # optional, D-037: "default" | "lotm".
+    wallpaperScene = {             # optional, D-094: a runtime-owned live wallpaper
+      kind = "soul-sea";           # closed list in _manifest-lib.nix: "soul-sea"
+      tints = {                    # all required, colour token refs (L-005)
+        corona = "fg.primary";     # sun corona, rim and idle cores
+        core = "accent.primary";   # the lit core (active workspace)
+        danger = "accent.tertiary"; # a refused unlock (lock variant)
+      };
+    };                             # the still wallpaper stays as the fallback
                     # Selects the theme's canonical rice-lock-screen
                     # root; CLI/env overrides still win.
     logo = null;                  # optional

@@ -226,6 +226,10 @@ QtObject {
     // build-derived from assets/wallpapers/ (D-019).
     readonly property var wallpapers: ManifestLoader.manifest.assets.wallpapers ?? []
 
+    // Live wallpaper scene (D-094): { kind, tints { corona, core,
+    // danger } } with token-ref tints, or null when the theme has none.
+    readonly property var wallpaperScene: ManifestLoader.manifest.assets.wallpaperScene ?? null
+
     // ── Theme catalog (switch machinery, D-018) ───────────────
     // Every Nix-built theme from the themes.json index; empty when
     // the index is absent (dev run without a rebuild).

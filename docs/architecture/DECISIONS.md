@@ -2368,6 +2368,57 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 - Why: the user wants a Shadow Slave desktop, and a third theme tests
   that the framework stays theme-blind.
 
+### D-094 — Live wallpaper scenes, runtime-owned and picked by theme data
+
+- Date: 2026-12-05 · Status: active · Extends D-021, D-028, D-093
+- Themes may declare `assets.wallpaperScene = { kind; tints = { corona;
+  core; danger; }; }`. `kind` comes from a closed list in
+  `_manifest-lib.nix` (`soul-sea` only); the tints are required colour
+  token refs (L-005). The theme passes no GLSL and no numbers: a new
+  look is a new `kind` in the runtime, never a per-theme branch.
+- The plan's `cores = 7` key was dropped: the soul-sea shader always
+  draws seven, so the key could only ever hold one value.
+- Runtime: `components/effects/SoulSea.qml` wraps `soul-sea.frag`
+  (S0, #97) and owns the easing, the ripple ring buffer and the
+  projection maths. `modules/wallpapers/WallpaperScene.qml` mounts one
+  per screen while `ShellState.sceneMounted` holds. It sits on the
+  **bottom** layer, not the background: awww shares the background
+  layer, and within a layer the surface that maps last is on top, which
+  races at login, on awww restarts and on hotplug. The window is
+  transparent, so the still awww wallpaper shows if the shader fails.
+- Cores follow workspaces 1–7 on that screen: the active one lit,
+  occupied ones an ember (0.15), higher workspaces nothing.
+- Policy lives only in `AmbientController`, the ambient governor
+  (D-021). The scene may animate when the theme declares one, the
+  "live wallpaper" pref is on, motion is enabled, reduced motion is off,
+  ambient isn't off, nothing is fullscreen, the machine is on AC and the
+  session isn't locked. Per screen it also needs the desktop exposed: a
+  bare workspace, or the pointer over the scene now or within 10 s.
+  Otherwise it holds a still frame and requests no frames.
+  `ShellState.sceneRunning` carries the verdict per screen;
+  `ShellState.sceneHover` is the surface's report back.
+- Ripples and the pointer's shadow run only on a bare workspace
+  (decided 2026-12-03). Pointer events never reach the gaps between
+  tiled windows anyway (Hyprland's resize grab zone, S0).
+- Budget from S0: half resolution at 30 fps, fixed in the component.
+  The pref `motion.scene` (`PrefsState.liveWallpaper`, IPC
+  `ambient setLiveWallpaper on|off`) is on by default because S0 held.
+- Sunless opts in with the soul-sea kind; LoTM and Cyberpunk declare no
+  scene and are unchanged.
+- The shader gained shadow strings at the user's request: faint
+  filaments radiating from the sun on a slow travelling wave, and one
+  taut thread from the sun's rim to each core (the lit core's thread
+  takes a little of the flame). Both fade out on unlock (`open`).
+- Verified: manifest validation with four negative cases; rice-lint;
+  flake check; headless frames at rest, mid-ripple and with each core
+  lit; live on shitbox: the sea and ripples on a bare workspace, still
+  in tiled gaps, running beside a floating window until 10 s after the
+  pointer leaves, paused under fullscreen. Cost on the live shell with
+  the strings: +0.9 points on the shell and +3.0 on Hyprland's
+  compositing (about 4 % of the render engine), within S0's budget.
+- Why: the Soul Sea is the heart of the Sunless design, and the
+  framework needs a theme-blind way to carry a live wallpaper.
+
 ---
 
 ## Legacy imports

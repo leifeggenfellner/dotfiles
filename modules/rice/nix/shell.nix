@@ -76,7 +76,11 @@ _: {
       };
 
       rice-runtime = pkgs.runCommand "rice-quickshell-runtime"
-        { nativeBuildInputs = [ pkgs.qt6.qtshadertools ]; } ''
+        {
+          nativeBuildInputs = [ pkgs.qt6.qtshadertools ];
+          # qsb is a Qt tool; without a UTF-8 locale it warns per shader.
+          LANG = "C.UTF-8";
+        } ''
         cp -R ${../runtime/quickshell} "$out"
         chmod -R u+w "$out"
 

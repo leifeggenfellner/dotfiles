@@ -173,6 +173,14 @@ in
     # root is set by mkThemeManifest. The Sunless lock variant comes in
     # S3; until then the rice-native lock over the wallpaper.
     lockscreenVariant = "default";
+    # The live Soul Sea (D-094): the runtime's soul-sea scene over the
+    # still soul_sea.svg, which shows whenever the scene can't run.
+    # Ash corona and idle cores, the white flame for the lit core,
+    # crimson for a refused unlock (S3).
+    wallpaperScene = {
+      kind = "soul-sea";
+      tints = { corona = "fg.primary"; core = "accent.primary"; danger = "accent.tertiary"; };
+    };
   };
 
   # Per-widget configuration (contracts/widget-contract.md tier 2).

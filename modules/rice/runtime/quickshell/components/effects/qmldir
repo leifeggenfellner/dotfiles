@@ -6,3 +6,4 @@ RainLayer 1.0 RainLayer.qml
 ShaderSurface 1.0 ShaderSurface.qml
 VignetteLayer 1.0 VignetteLayer.qml
 BurnEffect 1.0 BurnEffect.qml
+SoulSea 1.0 SoulSea.qml

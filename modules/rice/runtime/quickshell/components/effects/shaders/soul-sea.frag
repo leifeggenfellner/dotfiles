@@ -68,9 +68,42 @@ vec3 scene(vec2 uv, float asp, float hy, vec2 sun, float tilt, float ph) {
     col += ring * (exp(-o * 32.0) * 0.38 + exp(-o * 7.5) * 0.075) * br * (1.0 + open * 2.0);
 
     float rr = 0.205 * (1.0 - 0.85 * open);
-    // Cores sit within rr of the sun; their glow is below the dither
-    // floor 0.15 beyond that, so skip the loop for most pixels.
+
+    // Shadow filaments: faint strands radiating from the sun, bent by a
+    // slow travelling wave. Angular width is constant, so they widen
+    // and fade together with distance.
+    if (l > R) {
+        float th = atan(q.y, q.x);
+        float bend = th + 0.11 * sin(l * 9.0 - time * 0.35 + th * 2.0);
+        float s = abs(sin(bend * 9.0));
+        float strand = inside(0.0, 0.05, s) * smoothstep(R, R + 0.06, l) * exp(-(l - R) * 2.6);
+        col += ASH * strand * 0.06 * (1.0 - open);
+    }
+
+    // Cores sit within rr of the sun; their glow and threads are below
+    // the dither floor 0.15 beyond that, so skip the rest for most pixels.
     if (l > rr + 0.15) return col;
+
+    // Threads: one per core, a taut string from the sun's rim to the
+    // core with a slight vibration (fixed at both ends). Drawn before the cores
+    // and the sun's disc, so both sit in front of them.
+    for (int i = 0; i < 7; i++) {
+        float a = ph + float(i) * TAU / 7.0;
+        vec2 op = vec2(cos(a) * rr, sin(a) * rr * tilt);
+        float len = length(op);
+        if (len <= R) continue;
+        vec2 dir = op / len;
+        vec2 p0 = dir * R;
+        float span = len - R;
+        vec2 rel = q - p0;
+        float t = dot(rel, dir) / span;
+        if (t <= 0.0 || t >= 1.0) continue;
+        float sway = sin(t * 5.0 - time * 0.6 + float(i) * 1.3) * 0.0035 * sin(t * 3.14159);
+        float d = abs(dot(rel, vec2(-dir.y, dir.x)) - sway);
+        float g = glow[i];
+        vec3 tc = mix(ASH * 0.35, acc * 0.8, g * 0.7);
+        col += tc * exp(-d * d / 0.0000022) * (0.12 + 0.25 * g) * (1.0 - open);
+    }
     for (int pass = 0; pass < 2; pass++) {
         if (pass == 1) {
             col = mix(col, vec3(0.003, 0.003, 0.005), inside(R - 0.0016, R + 0.0016, l));

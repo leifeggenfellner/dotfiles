@@ -35,6 +35,14 @@ Item {
     property bool ambientActive: false
     property bool idleApproaching: false
     property bool soundMuted: true
+    // Live wallpaper scene (D-094). sceneMounted: the theme has a scene
+    // and the pref is on. sceneRunning: screen name → true while that
+    // screen's scene may animate; otherwise it holds a still frame.
+    // sceneHover: screen name → pointer over that screen's scene,
+    // written by the scene surface for the governor to read.
+    property bool sceneMounted: false
+    property var sceneRunning: ({})
+    property var sceneHover: ({})
     // Cue names silenced one by one (D-057), from PrefsState.
     property var soundOff: []
     property bool doNotDisturb: false

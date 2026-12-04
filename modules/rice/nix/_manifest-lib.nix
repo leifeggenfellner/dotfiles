@@ -104,7 +104,7 @@ let
         [ "standard" "enter" "exit" "emphasis" ]
         (get [ "motion" "easings" ] tokens))
       (checkClosed "assets"
-        [ "lockscreenVariant" "logo" "launcherIcon" "icons" "sounds" "art" "rasterize" ]
+        [ "lockscreenVariant" "logo" "launcherIcon" "icons" "sounds" "art" "rasterize" "wallpaperScene" ]
         (theme.assets or { }))
     ]
     ++ lib.optionals (tokens ? effects) [
@@ -812,6 +812,31 @@ let
   );
 
   effectTypes = [ "fog" "particles" "vignette" "rain" ];
+  # Live wallpaper scene (D-094): a runtime-owned shader picked by
+  # `kind` from a closed list; the theme supplies only token-ref tints.
+  # The runtime draws it on the background layer over the still
+  # wallpaper, which stays as the fail-soft fallback.
+  sceneKinds = [ "soul-sea" ];
+  sceneTints = [ "corona" "core" "danger" ];
+  sceneChecks = lib.optionals (theme ? assets.wallpaperScene) (
+    let
+      sc = theme.assets.wallpaperScene;
+      at = "assets.wallpaperScene";
+    in
+    [ (checkClosed at [ "kind" "tints" ] sc) ]
+    ++ [
+      (if lib.elem (sc.kind or null) sceneKinds then true
+      else fail "${at}.kind must be one of [${lib.concatStringsSep " " sceneKinds}], got ${builtins.toJSON (sc.kind or null)}")
+      (if sc ? tints then checkClosed "${at}.tints" sceneTints sc.tints
+      else fail "${at}.tints is required")
+    ]
+    ++ map
+      (k:
+        if isTokenRef (sc.tints.${k} or null) then true
+        else fail "${at}.tints.${k} must be a colour token ref like \"fg.primary\" (L-005), got ${builtins.toJSON (sc.tints.${k} or null)}")
+      sceneTints
+  );
+
   # Sky conditions a preset may key on (D-046); the runtime's
   # SkyController is the only source of these names.
   skyConditions = [ "fullMoon" "rain" "fog" ];
@@ -1016,7 +1041,7 @@ let
   };
 
   checks = schemaChecks ++ descriptorChecks ++ tokenChecks ++ metricRangeChecks ++ metaChecks ++ iconChecks ++ soundChecks ++ rasterChecks
-    ++ motionExtraChecks ++ effectChecks ++ chromeChecks ++ pluginChecks;
+    ++ motionExtraChecks ++ effectChecks ++ chromeChecks ++ pluginChecks ++ sceneChecks;
 in
 {
   inherit manifest;

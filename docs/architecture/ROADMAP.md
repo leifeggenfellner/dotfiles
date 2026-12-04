@@ -1511,3 +1511,16 @@ Concretized as D-093; S1 of `docs/design/shadow-slave-sunless.md` (#98).
 - Verified: flake check (manifest validation, boot console contrast,
   lint); LoTM and Cyberpunk manifests unchanged; live switch on shitbox.
 - Next: S2, the live wallpaper scene.
+
+## Phase 80 — Sunless S2: the live Soul Sea ✅
+
+Concretized as D-094; S2 of `docs/design/shadow-slave-sunless.md` (#99).
+
+- ✅ `assets.wallpaperScene` (closed `kind` list, token-ref tints); the
+  runtime's `SoulSea` + `WallpaperScene` on the bottom layer, awww's still
+  underneath as the fallback.
+- ✅ Cores follow workspaces; ripples on bare workspaces; shadow strings.
+- ✅ Policy in `AmbientController`: still frame unless exposed, on AC, no
+  fullscreen, motion allowed; pref `ambient setLiveWallpaper on|off`.
+- Verified: flake check, lint, headless frames, live on shitbox (~4 % GPU).
+- Next: S3, the Sunless lock variant.

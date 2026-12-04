@@ -67,6 +67,19 @@ ShellRoot {
         id: ornaments
     }
 
+    // Live wallpaper scene (D-094): mounted while the theme declares
+    // one and the pref is on; AmbientController decides when it moves.
+    Variants {
+        model: Quickshell.screens
+        SurfaceLoader {
+            id: sceneLoader
+            requested: ShellState.sceneMounted
+            sourceComponent: WallpaperScene {
+                modelData: sceneLoader.modelData
+            }
+        }
+    }
+
     Variants {
         model: Quickshell.screens
         SurfaceLoader {

@@ -215,6 +215,15 @@ let
     # Sunless: the border sweep is "once" or absent, never "off".
     (evaluates "shadow-slave"
       (setAtPath [ "tokens" "motion" "compositor" "borderSweep" ] "off" sunless))
+    # Wallpaper scene (D-094): closed kinds, token-ref tints, all required.
+    (evaluates "shadow-slave"
+      (setAtPath [ "assets" "wallpaperScene" "kind" ] "lava-lamp" sunless))
+    (evaluates "shadow-slave"
+      (setAtPath [ "assets" "wallpaperScene" "tints" "core" ] "#ffffff" sunless))
+    (evaluates "shadow-slave"
+      (removeAtPath [ "assets" "wallpaperScene" "tints" "danger" ] sunless))
+    (evaluates "shadow-slave"
+      (setAtPath [ "assets" "wallpaperScene" "cores" ] 7 sunless))
     (evaluates "lotm"
       (setAtPath [ "plugins" ]
         [ ((builtins.head lotm.plugins) // { custom = true; }) ]
