@@ -1485,3 +1485,16 @@ Concretized as D-091; replaces phase 70's Chanis Gate.
   motes, still under reduced motion.
 - ✅ The right-aligned clock and passphrase again; a quiet fade on unlock.
 - Verified: headless preview frames, lint, launcher build.
+
+## Phase 78 — Sunless S0: the Soul Sea on the background layer ✅
+
+Spike for the Shadow Slave theme (#96, #97); results in S0 of
+`docs/design/shadow-slave-sunless.md`. No decision yet (S2 records it).
+
+- ✅ `soul-sea.frag` ported to GLSL 440 and compiled by the runtime build;
+  colours are uniforms, core loop culled outside the ring.
+- ✅ Pointer arrives on bare workspaces and beside floating windows, not in
+  tiled gaps (resize grab zone); fits "ripples on bare workspaces only".
+- ✅ Half resolution at 30 fps costs 2.5 % of the render engine plus 1–3
+  points of compositing; paused costs nothing.
+- Verified: on shitbox, eDP-1, per-process `drm-engine-render`; lint.

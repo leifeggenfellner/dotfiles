@@ -283,6 +283,68 @@ Exit criteria, written into the decision for S2:
   only with no ripples, then 20 fps, then a still frame. Record which
   one shipped.
 
+#### S0 results (2026-12-04, shitbox, #97) — passed
+
+Ran as a standalone Quickshell config beside the live shell, on eDP-1
+(1920×1200). The shader is committed at
+`modules/rice/runtime/quickshell/components/effects/shaders/soul-sea.frag`;
+the spike QML itself was throwaway.
+
+**Shader.** Ports to GLSL 440 as planned. Colours are uniforms (`ash`,
+`accent`, `danger`) so S2 can feed token refs. One addition: the core
+loop exits early for pixels further than `rr + 0.15` from the sun, where
+core glow is below the dither floor. This cut full-resolution cost by
+about a third with no visible change.
+
+**Pointer delivery.**
+
+| Where | Result |
+|---|---|
+| Empty workspace | Delivered; enter on first move, up to ~155 events/s |
+| Beside a floating window | Delivered |
+| Gaps between tiled windows | Never delivered: `extend_border_grab_area = 15` covers the 14 px gaps, so the window's resize zone owns the pointer |
+| Behind fullscreen | Not delivered (covered) |
+
+The gap result fits the decision that ripples run only on a bare
+workspace, but it also means the sea won't lean towards the pointer while
+windows are open. S2 accepts this.
+
+`HoverHandler` re-sends the pointer position about 10 times a second
+while the pointer is still. S2 should drive ripples from a `MouseArea`
+with `hoverEnabled` and `acceptedButtons: Qt.NoButton`.
+
+**Cost.** Measured as each process's share of the render engine, read
+from `/proc/<pid>/fdinfo` (`drm-engine-render`), over 8 s with the scene
+visible. `intel_gpu_top` needs root and only gives whole-GPU numbers.
+GPU sleep (RC6) residency came from sysfs.
+
+| Mode | Scene | Hyprland |
+|---|---|---|
+| None (LoTM shell only) | – | 12.1 % |
+| Half resolution, 30 fps | **2.5 %** | 14.7 % |
+| Half, 20 fps | 1.8 % | 15.7 % |
+| Third, 30 fps | 2.1 % | 15.9 % |
+| Full, 30 fps | 3.6 % | 15.1 % |
+| Full, 60 fps | 6.3 % | 13.7 % |
+| Paused | **0.00 %** | 15.4 % |
+
+With the scene at half resolution and 30 fps, GPU sleep residency went
+from 72.3 % to 69.5 %. Hyprland's figure moves about ±1.5 points from
+run to run, so its compositing cost for the scene is roughly 1–3 points.
+
+**Decision for S2:** half resolution at 30 fps is the default, and its
+scene plus compositing cost (about 5 % in total) is within budget. No
+fallback was needed. A paused scene stops its clock and requests no
+frames. Below half resolution the saving is negligible, because fixed
+per-frame cost dominates.
+
+**Measurement pitfalls.** The first runs were wrong for two reasons.
+First, the EC had clamped the MMIO PL1 back to 20 W after
+`rapl-floor`'s window had closed, which held the GPU at about 100 MHz
+(fixed: the floor now runs on a 1-minute timer). Second, an unrelated
+CPU stress test was using the package budget. Before trusting a number,
+check that `throttle_reason_pl1` is 0 and that load is low.
+
 ### S1 — Theme foundation (epic Phase A)
 
 The theme exists, validates and can be switched to live, with tokens
