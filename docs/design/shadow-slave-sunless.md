@@ -1,6 +1,6 @@
 # Sunless: the Shadow Slave theme
 
-Status: **in progress**. S0 (spike), S1 (foundation, D-093) and S2 (live wallpaper, D-094) are done; next is S3. The direction was drafted and approved
+Status: **in progress**. S0 (spike), S1 (foundation, D-093), S2 (live wallpaper, D-094) and S3 (lock, D-095) are done; next is S4. The direction was drafted and approved
 by the user on 2026-12-03. Tracking epic: #96. The interactive prototype
 is `docs/design/prototypes/sunless.html` (open it in a browser; the live
 sea needs WebGL). The same page is published as a private artifact:

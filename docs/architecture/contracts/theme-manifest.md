@@ -109,7 +109,7 @@ and exposes it exclusively through the `Theme` facade.
     # Likewise assets/lockscreen/ → assets.lockscreen (D-020, optional):
     # the lock-screen script uses entry [0] as the lock background,
     # falling back to the live wallpaper when absent.
-    lockscreenVariant = "default"; # optional, D-037: "default" | "lotm".
+    lockscreenVariant = "default"; # optional, D-037: "default" | "lotm" | "sunless" (D-095).
     wallpaperScene = {             # optional, D-094: a runtime-owned live wallpaper
       kind = "soul-sea";           # closed list in _manifest-lib.nix: "soul-sea"
       tints = {                    # all required, colour token refs (L-005)

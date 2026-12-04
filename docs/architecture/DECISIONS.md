@@ -2419,6 +2419,57 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 - Why: the Soul Sea is the heart of the Sunless design, and the
   framework needs a theme-blind way to carry a live wallpaper.
 
+### D-095 — The Sunless lock; lock hosts lend runtime scenes to variants
+
+- Date: 2026-12-05 · Status: active · Extends D-037, D-084, D-091, D-094;
+  amends D-028 narrowly
+- A third lock variant, `sunless` (`themes/shadow-slave/lockscreen/
+  sunless/Main.qml`), selected by Sunless's `assets.lockscreenVariant`.
+  The Soul Sea fills the screen; the clock sits inside the black sun,
+  the date under it; the Spell line, the passphrase field and the
+  message line sit on the water; an essence (battery) glance bottom
+  left and Restart / Shut down bottom right.
+- **D-028 amendment:** a lock variant may instantiate a runtime-owned
+  effect component, but only one the lock host lends it. `ThemeLock`
+  and `ThemeLockPreview` expose `sceneComponents`, a map from D-094
+  scene kind to component (`"soul-sea"` → `SoulSea`). The variant asks
+  by name, never imports runtime paths and never ships shader code; a
+  missing kind or a failed shader leaves the still Soul Sea, and the
+  lock stays fully usable.
+- `SoulSea` gains `spin` (a faster ring while the passphrase is being
+  checked) and a public `ripple(u, v, strength)`; `fail` and `open`
+  already existed.
+- States, per the brief: each keystroke cuts a random Spell rune
+  (never the same as the one before; never encoding the character) in
+  the flame, cooling to ash, and lights the next core. Checking holds
+  the runes in ash under `[The Spell considers.]` with the ring spun
+  up. Refused: crimson wash, the runes turn crimson and fade, three
+  rings go out from the field, "Wrong password". Caps Lock: "Caps Lock
+  is on" in the warn colour. Unlock: every core lit, the ring falls into
+  the sun, fade to black over 450 ms (the host's `unlockDuration`,
+  D-084). Reduced motion: one still frame, no rune animation, instant
+  fade. The scene stops after 30 s without input and wakes on input.
+- Runes are drawn from the twenty brief paths with `Shape`/`PathSvg`
+  until S4 builds the Sunless Runes font.
+- `ThemeLock`'s `keyboard.capsLock` is now real for every variant: the
+  host polls the keyboard LEDs (`/sys/class/leds/*::capslock`) every
+  400 ms while locked. `ThemeLockPreview` reads `RICE_LOCK_PREVIEW_CAPS`.
+- `rice-lock-screen` gains a `sunless` case: a store copy of the
+  variant, `RICE_LOCK_REDUCE_MOTION` from prefs, and
+  `RICE_SUNLESS_LOCK_*` colours, fonts and resolved scene tints from the
+  active manifest, plus the theme's first wallpaper as the still.
+  `--preview`, `--dry-run` and `--dev` support it.
+- One screen only, as LoTM (decided 2026-12-03): the host renders the
+  variant on its primary output; the others keep the black surface.
+- Verified: `--dry-run` and the traced exports; a headless harness
+  (the real `Main.qml` under a fake host, real `SoulSea`) at rest,
+  typing, Caps Lock, checking, refused and unlocking, and under
+  reduced motion; flake check; rice-lint; a real lock on shitbox with a
+  wrong and then the right password. Not yet verified live: suspend and
+  resume while locked, hotplug, the kill test.
+- Why: the Sunless design's lock, and a theme-blind way for any future
+  lock to wear a live scene.
+
 ---
 
 ## Legacy imports

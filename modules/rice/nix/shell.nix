@@ -165,6 +165,11 @@ _: {
         cp -r ${../themes/lotm/lockscreen/lotm} "$out"
       '';
 
+      # The Sunless lock (D-095), selected the same way with "sunless".
+      sunless-lockscreen-theme = pkgs.runCommand "rice-lockscreen-sunless" { } ''
+        cp -r ${../themes/shadow-slave/lockscreen/sunless} "$out"
+      '';
+
       rice-lock-screen = pkgs.writeShellScriptBin "rice-lock-screen" ''
         set -euo pipefail
 
@@ -195,15 +200,15 @@ _: {
             --variant=*) variant="''${1#--variant=}"; variant_explicit=1 ;;
             -h|--help)
               cat <<'USAGE'
-        Usage: rice-lock-screen [--dev|--prod] [--preview] [--dry-run] [--variant default|lotm]
+        Usage: rice-lock-screen [--dev|--prod] [--preview] [--dry-run] [--variant default|lotm|sunless]
 
           --prod       Run the installed ~/.config/quickshell/rice/lock.qml root.
           --dev        Run lock.qml directly from the dotfiles checkout.
-          --preview    Render the LOTM lockscreen in a normal window. This never
+          --preview    Render a theme lockscreen in a normal window. This never
                        takes WlSessionLock and suppresses login/reboot/poweroff.
-          --dry-run    Print resolved mode, variant, root and LOTM lockscreen theme path,
+          --dry-run    Print resolved mode, variant, root and theme lockscreen path,
                        then exit without starting Quickshell.
-          --variant V  Choose lock UI variant: default (rice-native recovery) | lotm.
+          --variant V  Choose lock UI variant: default (rice-native recovery) | lotm | sunless.
                        Also honours RICE_LOCK_VARIANT.
 
         Variant resolution order (first wins):
@@ -283,7 +288,7 @@ _: {
         case "$variant" in
           default)
             if [ "$preview" = "1" ]; then
-              echo "rice-lock-screen: --preview currently supports only --variant lotm" >&2
+              echo "rice-lock-screen: --preview needs a theme variant (lotm, sunless)" >&2
               exit 64
             fi
             lock_file="lock.qml" ;;
@@ -329,6 +334,41 @@ _: {
               [ -z "''${RICE_LOCK_UNLOCK_SOUND:-}" ] && [ -n "''${RICE_LOTM_LOCK_UNLOCK_SOUND:-}" ] && export RICE_LOCK_UNLOCK_SOUND="$RICE_LOTM_LOCK_UNLOCK_SOUND"
             fi
             ;;
+          sunless)
+            if [ "$preview" = "1" ]; then
+              lock_file="preview-theme.qml"
+            else
+              lock_file="lock-theme.qml"
+            fi
+            export RICE_LOCK_THEME_PATH="${sunless-lockscreen-theme}"
+            prefs="''${XDG_STATE_HOME:-$HOME/.local/state}/rice/prefs.json"
+            if [ -z "''${RICE_LOCK_REDUCE_MOTION:-}" ] && [ -r "$prefs" ] \
+              && [ "$($JQ -r '.motion.reduce // false' "$prefs" 2>/dev/null)" = "true" ]; then
+              export RICE_LOCK_REDUCE_MOTION=1
+            fi
+            # Colours, fonts and the scene's tints from the manifest; the
+            # tints are token refs ("group.key") resolved here. Main.qml
+            # has Sunless fallbacks for any that are missing.
+            if [ -n "$MANIFEST" ]; then
+              tok() { $JQ -r --arg r "$1" '($r | split(".")) as $p | .tokens.colors[$p[0]][$p[1]] // empty' "$MANIFEST"; }
+              tint() { tok "$($JQ -r --arg k "$1" '.assets.wallpaperScene.tints[$k] // empty' "$MANIFEST")"; }
+              setenv() { [ -z "$(printenv "$1" || true)" ] && [ -n "$2" ] && export "$1=$2"; return 0; }
+              setenv RICE_SUNLESS_LOCK_FG "$(tok fg.primary)"
+              setenv RICE_SUNLESS_LOCK_MUTED "$(tok fg.muted)"
+              setenv RICE_SUNLESS_LOCK_SUBTLE "$(tok fg.subtle)"
+              setenv RICE_SUNLESS_LOCK_ACCENT "$(tok accent.primary)"
+              setenv RICE_SUNLESS_LOCK_WARN "$(tok state.warn)"
+              setenv RICE_SUNLESS_LOCK_DANGER "$(tok state.danger)"
+              setenv RICE_SUNLESS_LOCK_CORONA "$(tint corona)"
+              setenv RICE_SUNLESS_LOCK_CORE "$(tint core)"
+              setenv RICE_SUNLESS_LOCK_SCENE_DANGER "$(tint danger)"
+              setenv RICE_SUNLESS_LOCK_DISPLAY "$($JQ -r '.tokens.typography.families.display // empty' "$MANIFEST")"
+              setenv RICE_SUNLESS_LOCK_SANS "$($JQ -r '.tokens.typography.families.sans // empty' "$MANIFEST")"
+              setenv RICE_SUNLESS_LOCK_MONO "$($JQ -r '.tokens.typography.families.mono // empty' "$MANIFEST")"
+              # The still under the scene: the theme's first wallpaper.
+              setenv RICE_SUNLESS_LOCK_STILL "$($JQ -r '.assets.wallpapers[0] // empty' "$MANIFEST")"
+            fi
+            ;;
           *) echo "rice-lock-screen: unknown variant: $variant" >&2; exit 64 ;;
         esac
 
@@ -340,6 +380,8 @@ _: {
             export RICE_LOCK_LOTM_THEME_PATH="$repo_root/modules/rice/themes/lotm/lockscreen/lotm"
             export RICE_LOCK_THEME_PATH="$RICE_LOCK_LOTM_THEME_PATH"
             [ -z "''${RICE_LOCK_CHIME:-}" ] && [ -n "''${RICE_LOTM_LOCK_CHIME:-}" ] && export RICE_LOCK_CHIME="$RICE_LOTM_LOCK_CHIME"
+          elif [ "$variant" = "sunless" ]; then
+            export RICE_LOCK_THEME_PATH="$repo_root/modules/rice/themes/shadow-slave/lockscreen/sunless"
           fi
         else
           lock_root="$HOME/.config/quickshell/rice/$lock_file"
@@ -352,6 +394,7 @@ _: {
           printf 'lock_file=%s\n' "$lock_file"
           printf 'lock_root=%s\n' "$lock_root"
           printf 'RICE_LOCK_LOTM_THEME_PATH=%s\n' "''${RICE_LOCK_LOTM_THEME_PATH:-}"
+          printf 'RICE_LOCK_THEME_PATH=%s\n' "''${RICE_LOCK_THEME_PATH:-}"
           exit 0
         fi
 

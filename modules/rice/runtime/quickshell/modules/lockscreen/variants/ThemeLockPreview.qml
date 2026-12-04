@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import Quickshell
+import "../../../components/effects"
 
 Item {
     id: root
@@ -12,9 +13,20 @@ Item {
     readonly property var sessionModel: fakeSessionModel
     readonly property var config: ({})
     readonly property var lockState: sharedLockState
+    // RICE_LOCK_PREVIEW_CAPS=1 shows a theme's Caps Lock warning.
     readonly property QtObject keyboard: QtObject {
         property bool numLock: false
-        property bool capsLock: false
+        property bool capsLock: ["1", "on", "true", "yes"].indexOf((Quickshell.env("RICE_LOCK_PREVIEW_CAPS") || "").toLowerCase()) >= 0
+    }
+
+    // Same contract as ThemeLock (D-095).
+    readonly property var sceneComponents: ({
+            "soul-sea": soulSeaComponent
+        })
+
+    Component {
+        id: soulSeaComponent
+        SoulSea {}
     }
 
     QtObject {

@@ -5,7 +5,9 @@
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
+import "../../../components/effects"
 
 Item {
     id: root
@@ -21,11 +23,42 @@ Item {
     // The theme instance on the primary output, once loaded.
     property var themeItem: null
 
-    // SDDM provides `keyboard`; Quickshell does not. This stub keeps the
-    // lockscreen UI quiet without adding an SDDM runtime dependency.
+    // SDDM provides `keyboard`; Quickshell does not. numLock is a stub;
+    // capsLock follows the keyboard LEDs (any keyboard), polled while
+    // the lock is up.
     readonly property QtObject keyboard: QtObject {
         property bool numLock: false
         property bool capsLock: false
+    }
+
+    // Runtime-owned effect components a variant may instantiate (D-095),
+    // keyed by wallpaper-scene kind (D-094). The variant never ships
+    // shader code or imports runtime paths; it asks the host by name
+    // and falls back to its still image when the kind is missing.
+    readonly property var sceneComponents: ({
+            "soul-sea": soulSeaComponent
+        })
+
+    Component {
+        id: soulSeaComponent
+        SoulSea {}
+    }
+
+    Process {
+        id: capsProbe
+        command: ["sh", "-c", "cat /sys/class/leds/*::capslock/brightness 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: root.keyboard.capsLock = this.text.split(/\s+/).some(v => v.length > 0 && v !== "0")
+        }
+    }
+
+    Timer {
+        interval: 400
+        repeat: true
+        running: root.sessionLocked
+        triggeredOnStart: true
+        onTriggered: if (!capsProbe.running)
+            capsProbe.running = true
     }
 
     property bool authenticated: false

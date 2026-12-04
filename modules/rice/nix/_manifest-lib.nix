@@ -994,7 +994,7 @@ let
   # Optional theme-declared lock variant. Selects which
   # ~/.config/quickshell/rice/lock-*.qml root the rice-lock-screen
   # launcher starts. CLI --variant and RICE_LOCK_VARIANT still win.
-  lockscreenVariants = [ "default" "lotm" ];
+  lockscreenVariants = [ "default" "lotm" "sunless" ];
   lockscreenVariant =
     let v = theme.assets.lockscreenVariant or null; in
     if v == null then null

@@ -170,9 +170,9 @@ in
   };
 
   assets = {
-    # root is set by mkThemeManifest. The Sunless lock variant comes in
-    # S3; until then the rice-native lock over the wallpaper.
-    lockscreenVariant = "default";
+    # root is set by mkThemeManifest. The Sunless lock (D-095): the Soul
+    # Sea with the clock in the sun and the passphrase as runes.
+    lockscreenVariant = "sunless";
     # The live Soul Sea (D-094): the runtime's soul-sea scene over the
     # still soul_sea.svg, which shows whenever the scene can't run.
     # Ash corona and idle cores, the white flame for the lit core,

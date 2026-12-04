@@ -28,9 +28,11 @@ Item {
     property color corona: "white"
     property color core: "white"
     property color danger: "red"
-    // Lock states (S3): a refused passphrase, and the unlock collapse.
+    // Lock states (D-095): a refused passphrase, the unlock collapse, and
+    // a faster ring while a passphrase is being checked (0..1).
     property real fail: 0
     property real open: 0
+    property real spin: 0
 
     // ── Outputs ──
     readonly property bool hovered: pointer.containsMouse
@@ -65,16 +67,23 @@ Item {
         return 0.40 - (_my - 0.5) * 0.02;
     }
 
+    // A ripple at uv (u, v) with origin bottom-left, for callers such as
+    // the lock sending rings out from its field. Ignored above the
+    // horizon. `strength` scales the swell (1 = a pointer ripple).
+    function ripple(u, v, strength) {
+        _ripple(u, v, strength ?? 1);
+    }
+
     // A ripple at uv (u, v), in the sea's world coordinates: x across,
     // z = depth from the horizon's perspective projection.
-    function _ripple(u, v) {
+    function _ripple(u, v, strength) {
         const h = _horizon();
         if (v >= h - 0.006)
             return;
         const asp = width / Math.max(1, height);
         const z = 1 / (h - v);
         const next = _rips.slice();
-        next[_ri] = Qt.vector4d((u - 0.5) * asp * z + (_mx - 0.5) * 0.035, z, _t, 1);
+        next[_ri] = Qt.vector4d((u - 0.5) * asp * z + (_mx - 0.5) * 0.035, z, _t, strength ?? 1);
         _rips = next;
         _ri = (_ri + 1) % 8;
     }
@@ -103,7 +112,7 @@ Item {
                 g[i] += (target - g[i]) * root._ease(target > g[i] ? 14 : 2.2, dt);
             }
             root._glow = g;
-            root._phase += dt * 0.045;
+            root._phase += dt * (0.045 + root.spin * 1.6);
         }
     }
 

@@ -1524,3 +1524,17 @@ Concretized as D-094; S2 of `docs/design/shadow-slave-sunless.md` (#99).
   fullscreen, motion allowed; pref `ambient setLiveWallpaper on|off`.
 - Verified: flake check, lint, headless frames, live on shitbox (~4 % GPU).
 - Next: S3, the Sunless lock variant.
+
+## Phase 81 — Sunless S3: the lock ✅
+
+Concretized as D-095; S3 of `docs/design/shadow-slave-sunless.md` (#101).
+
+- ✅ `sunless` lock: clock in the black sun, Spell runes on the water, the
+  full state table (typing, checking, refused, Caps Lock, unlock).
+- ✅ Lock hosts lend runtime scenes by kind (`sceneComponents`); the still
+  Soul Sea if the shader fails.
+- ✅ Real Caps Lock for every lock variant (keyboard LEDs).
+- Verified: headless frames of every state, dry-run, flake check, a real
+  lock with wrong and right passwords. Suspend, hotplug and the kill test
+  still to do.
+- Next: S4, the Sunless Runes font.
