@@ -262,7 +262,7 @@ cost is measured only after the single-screen numbers hold.
 2. **Background surface.** Create a `PanelWindow` per screen
    (`Variants` over `Quickshell.screens`) with
    `WlrLayershell.layer: WlrLayer.Background`, namespace
-   `rice-wallpaper`, all four anchors, `exclusionZone: -1` and keyboard
+   `rice-wallpaper`, all four anchors, `exclusionMode: ExclusionMode.Ignore` and keyboard
    focus none. Give it a `HoverHandler`, and check that it doesn't steal
    clicks Hyprland needs.
 3. **Measure pointer delivery.** Find out where events arrive: an empty
