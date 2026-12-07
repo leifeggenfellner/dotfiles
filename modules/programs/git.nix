@@ -32,13 +32,6 @@ _: {
         tag = {
           forceSignAnnotated = false;
         };
-        remote = {
-          origin = {
-            tagOpt = "--tags";
-            fetch = "+refs/tags/*:refs/tags/*";
-          };
-        };
-
         # Rebase behaviour
         rebase = {
           updateRefs = true;
