@@ -118,7 +118,7 @@ ul.qs li::marker { color: var(--gold); }
   <header class="top">
     <p class="issue">Prototype for #100 (plan: docs/design/lotm-live-wallpaper.md)</p>
     <h1>Above the Gray Fog</h1>
-    <p class="lede">The paintings you supplied are the base, and the shell adds only what a still image can't: fog that moves, light that breathes, and a vortex that turns. There are no drawn chairs and no workspace markers.</p>
+    <p class="lede">The paintings you supplied are the base, and the shell adds only what a still image can't: fog that moves and light that breathes. There are no drawn chairs and no workspace markers.</p>
   </header>
 
   <figure class="scene">
@@ -130,7 +130,6 @@ ul.qs li::marker { color: var(--gold); }
       <div class="group" role="group" aria-label="Painting">
         <span>Painting</span>
         <button type="button" data-plate="hall" aria-pressed="true">The hall</button>
-        <button type="button" data-plate="vortex" aria-pressed="false">The vortex</button>
       </div>
       <div class="group">
         <button type="button" id="grade" aria-pressed="false">Theme grade</button>
@@ -146,7 +145,7 @@ ul.qs li::marker { color: var(--gold); }
 
 <script>
 (function () {
-  const PLATES = { hall: "../../../modules/rice/themes/lotm/assets/wallpapers/hall.jpg", vortex: "../../../modules/rice/themes/lotm/assets/wallpapers/vortex.jpg" };
+  const PLATES = { hall: "../../../modules/rice/themes/lotm/assets/wallpapers/hall.jpg" };
   const canvas = document.getElementById('gl');
   const stage = document.getElementById('stage');
   const gl = canvas.getContext('webgl', { antialias: false });
@@ -226,7 +225,7 @@ void main(){
     }
     col = grade(col, uGrade * .35);
   } else {
-    // ── The vortex ──
+    // ── The vortex (removed from the theme; kept for reference) ──
     vec2 c0 = vec2(.582, .59);
     vec2 d = (uv - c0) * a; float r = length(d);
     float wgt = smoothstep(.07, .17, r) * (1. - smoothstep(.55, 1.05, r));
@@ -339,6 +338,6 @@ void main(){
   stillB.addEventListener('click', () => { S.still = !S.still; stillB.setAttribute('aria-pressed', String(S.still)); redraw(); });
 
   resize();
-  Promise.all([load('hall'), load('vortex')]).then(() => { redraw(); requestAnimationFrame(loop); });
+  Promise.all([load('hall')]).then(() => { redraw(); requestAnimationFrame(loop); });
 })();
 </script>

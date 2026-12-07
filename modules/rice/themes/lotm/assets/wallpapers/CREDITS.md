@@ -13,13 +13,12 @@ repository and it will be removed.
 
 ## Live wallpaper plates (#100)
 
-Each plate is upscaled from a source in `src/` by `src/render.sh`
+The plate is upscaled from a source in `src/` by `src/render.sh`
 (Real-ESRGAN x4plus, cropped to 16:10).
 
 | File | Shows | Source |
 |---|---|---|
 | `hall.jpg` | The hall of the palace above the gray fog | Concept art of the Tarot Club's meeting hall; original publisher not recorded. Cropped to leave out a vertical watermark. |
-| `vortex.jpg` | The palace at the eye of a fog storm | Artwork of the palace above the gray fog; original artist not recorded. |
 
 ## Other wallpapers
 

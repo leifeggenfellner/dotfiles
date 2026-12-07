@@ -2528,6 +2528,11 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
   or a recent hover animate) is what keeps that bounded.
 - Why: the user's paintings should be the wallpaper, with only fog,
   light and the storm moving, and no scenery drawn by the shell.
+- **Later (2026-12-07):** the vortex was removed after living with it
+  (too busy). LoTM keeps one plate, the hall, which is now its only
+  weighted wallpaper (D-096), so every first login after a boot shows it.
+  The swirl channel, `centre` and `tokens.colors.scene` stay in the
+  contract for a future plate; LoTM no longer uses them.
 
 ### D-098 — Plate scenes own their atmosphere; sky presets and the lock follow
 

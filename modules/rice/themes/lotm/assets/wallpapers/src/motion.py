@@ -66,18 +66,6 @@ def hall():
     return fog, light, np.zeros_like(u)
 
 
-def vortex():
-    u, v = grid()
-    c = plate("vortex")
-    fog = 0.7 * smoothstep(0.45, 0.0, v)
-    gate = np.exp(-dist(u, v, 0.578, 0.565) * 22.0) * 0.8
-    sparks = smoothstep(0.12, 0.30, c[..., 0] - np.maximum(c[..., 1], c[..., 2]))
-    light = np.maximum(gate, sparks)
-    r = dist(u, v, 0.582, 0.59)
-    swirl = smoothstep(0.07, 0.17, r) * (1.0 - smoothstep(0.55, 1.05, r))
-    return fog, light, swirl
-
-
 def save(name, channels):
     rgb = np.stack([np.clip(ch, 0.0, 1.0) for ch in channels], axis=-1)
     OUT.mkdir(exist_ok=True)
@@ -87,4 +75,3 @@ def save(name, channels):
 
 if __name__ == "__main__":
     save("hall", hall())
-    save("vortex", vortex())

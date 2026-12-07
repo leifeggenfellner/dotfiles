@@ -135,7 +135,7 @@ and exposes it exclusively through the `Theme` facade.
     # };                           # plays only while its still is on screen
     wallpaperWeights = {           # optional, D-096: first-login-after-boot draw
       "hall.jpg" = 4;              # wallpaper basename = positive integer; only
-      "vortex.jpg" = 1;            # these take part, weighted; others stay pickable
+      "study.jpg" = 1;             # these take part, weighted; others stay pickable
     };
                     # Selects the theme's canonical rice-lock-screen
                     # root; CLI/env overrides still win.

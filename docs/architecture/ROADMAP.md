@@ -1586,4 +1586,7 @@ under #100).
   previews of both plates.
 - Not yet verified: a real lock and unlock with a plate, suspend while
   locked.
+- Later: the rain sound bed stays quiet under a plate too; the vortex
+  was removed (too busy), so LoTM keeps the hall alone and every first
+  login after a boot draws it.
 

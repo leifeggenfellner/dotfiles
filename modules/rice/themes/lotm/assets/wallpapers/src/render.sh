@@ -12,10 +12,8 @@ trap 'rm -rf "$tmp"' EXIT
 # name  crop at 4x (WxH+X+Y)
 #   hall:   1000x563 source; the 16:10 window starts at x=198 and ends
 #           before the vertical watermark at the bottom right.
-#   vortex: 1000x499 source; the window keeps the castle right of centre.
 plates=(
     "hall 3603x2252+198+0"
-    "vortex 3194x1996+700+0"
 )
 
 for entry in "${plates[@]}"; do

@@ -1,6 +1,7 @@
 # Above the Gray Fog: LoTM's live wallpaper
 
-Status: **done**. P0 (plates and the login draw, D-096, #103), the P1
+Status: **done**, with the hall as the only plate: the vortex shipped
+and was then removed as too busy (see Direction). P0 (plates and the login draw, D-096, #103), the P1
 spike (#104), P2 (the plate kind, D-097, #105) and P3 (atmosphere, sky
 and lock, D-098, #106) have landed. Still to verify on the real machine:
 a lock and unlock with a plate, and suspend while locked. Tracking issue: #100. The interactive prototype
@@ -19,12 +20,12 @@ shell adds only what a still image can't: fog that moves, light that
 breathes, a storm that turns. The shell draws no scenery of its own and
 puts no workspace markers in the scene (the bar already shows them).
 
-- **The hall** (`hall.jpg`, drawn 4 times in 5): the Tarot Club's
+- **The hall** (`hall.jpg`, drawn at every first login after a boot): the Tarot Club's
   meeting hall, broken pillars, the table and seat, a slit of light far
   beyond. Motion: fog banks over the painted clouds at the sides and
   across the floor; the doorway light breathes, with faint shafts through
   the haze; the ember-lit pillar edges glow with it; a few motes rise.
-- **The vortex** (`vortex.jpg`, 1 in 5): the palace at the eye of a fog
+- **The vortex** (removed after P3: too busy on the desktop): the palace at the eye of a fog
   storm, in its own green. Motion: the storm turns around the castle on a
   looping flow map (the castle stays still); the gate light breathes; the
   red sparks flicker. Its scene tints follow the painting; the chrome
@@ -40,6 +41,9 @@ puts no workspace markers in the scene (the bar already shows them).
 Images 1, 2, 5, 6 and 7 the user supplied (emblem, Fool card, Fool
 panorama, Tarot Club poster, title logo) are not part of this work. The
 emblem may become a traced gold seal later, wherever it fits.
+
+The results below record the vortex as it was measured before it was
+removed.
 
 ## Phases
 
@@ -120,9 +124,6 @@ wallpaperScene = {
     { still = "hall.jpg"; motion = "wallpapers/motion/hall.png";
       light = [ 0.5146 0.876 ]; shafts = 1.0;
       tints = { fog = "accent.secondary"; light = "accent.primary"; }; }
-    { still = "vortex.jpg"; motion = "wallpapers/motion/vortex.png";
-      light = [ 0.578 0.565 ]; centre = [ 0.582 0.59 ];
-      tints = { fog = "scene.vortexFog"; light = "scene.vortexLight"; }; }
   ];
 };
 ```

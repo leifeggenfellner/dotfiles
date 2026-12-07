@@ -253,7 +253,7 @@ let
       };
     }))
     (evaluates "lotm" (setAtPath [ "assets" "wallpaperScene" "tints" ] { fog = "accent.secondary"; } lotm))
-    (evaluates "lotm" (setAtPath [ "tokens" "colors" "scene" "vortexFog" ] "green" lotm))
+    (evaluates "lotm" (setAtPath [ "tokens" "colors" "scene" "mist" ] "green" lotm))
     # Login draw weights (D-096): known basenames, positive integers,
     # never empty.
     (evaluates "lotm"
