@@ -10,10 +10,12 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 # name  crop at 4x (WxH+X+Y)
-#   hall:   1000x563 source; the 16:10 window starts at x=198 and ends
-#           before the vertical watermark at the bottom right.
+#   hall:   1000x563 source; the 16:10 window puts the table's centre
+#           on the screen's centre and ends just before the vertical
+#           watermark at the bottom right (source x ~962), so it drops
+#           six source rows at the top and bottom.
 plates=(
-    "hall 3603x2252+198+0"
+    "hall 3528x2205+311+24"
 )
 
 for entry in "${plates[@]}"; do

@@ -248,7 +248,7 @@ in
         {
           still = "hall.jpg";
           motion = "wallpapers/motion/hall.png";
-          light = [ 0.5146 0.876 ]; # the doorway beyond the pillars
+          light = [ 0.4935 0.8842 ]; # the doorway beyond the pillars
           shafts = 1.0;
           tints = { fog = "accent.secondary"; light = "accent.primary"; };
         }
