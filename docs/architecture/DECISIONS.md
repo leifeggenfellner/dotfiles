@@ -2544,7 +2544,9 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
   the fog crimson; real fog thickens it (the shader's new `fogStrength`,
   clamped to 0..2, the fog's coverage capped at 0.92). The rain preset
   only adds a layer, so it no longer shows under a plate, as no weather
-  reaches the palace.
+  reaches the palace. The sound bed follows: a layer with `when = "rain"`
+  stays quiet while a plate is mounted (`Soundscape`), so the paintings
+  are rainless in sight and sound.
 - **D-095 extension:** lock hosts lend `"plate"` beside `"soul-sea"`.
   `rice-lock-screen`'s `lotm` branch looks up the plate for the
   wallpaper it exports (D-091) and passes its motion map, points,

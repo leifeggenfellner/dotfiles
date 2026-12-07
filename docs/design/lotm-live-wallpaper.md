@@ -165,7 +165,7 @@ Landed as D-098.
   scene's fog replaces the fog band, embers and rain.
 - Sky presets reach the scene's own fog and light: the Crimson Moon
   tints them crimson, real fog thickens the fog (up to 2×), rain adds
-  nothing.
+  nothing: no streaks, and the rain sound bed stays quiet too.
 - The lock hosts lend `plate`, `rice-lock-screen` exports the plate for
   the wallpaper the lock wears, and the LoTM lock runs it inside its
   drifting picture in place of its own dust motes.

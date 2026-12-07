@@ -11,7 +11,9 @@ import "../../core"
 //
 //   sound   an assets.sounds name, looped
 //   volume  0–1 within the bed (default 1)
-//   when    a sky condition (D-046) the layer waits for
+//   when    a sky condition (D-046) the layer waits for. Rain never
+//           reaches a scene that owns its atmosphere (D-098), so
+//           rain layers stay quiet while one is mounted.
 //   mood    a workspace mood (D-045) the layer belongs to; while a
 //           screen shows that workspace its layers replace the rest
 //
@@ -28,7 +30,8 @@ Item {
 
     readonly property var chosen: {
         const shown = Object.values(ShellState.moods).map(m => m.workspace);
-        const live = bed.layers.filter(l => !l.when || ShellState.skyHas(l.when));
+        const sky = l => ShellState.skyHas(l.when) && !(l.when === "rain" && ShellState.sceneOwnsAtmosphere);
+        const live = bed.layers.filter(l => !l.when || sky(l));
         const moodLayers = live.filter(l => l.mood && shown.includes(l.mood));
         return moodLayers.length > 0 ? moodLayers : live.filter(l => !l.mood);
     }
