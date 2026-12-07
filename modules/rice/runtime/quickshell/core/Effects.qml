@@ -105,6 +105,31 @@ QtObject {
         return out;
     }
 
+    // Sky presets (D-046) applied to a live wallpaper's own channels
+    // (D-097): a preset's tint and strength for a layer type carry over
+    // to the scene channel of the same nature (its fog takes the fog
+    // preset, its light the particles preset), so the Crimson Moon and
+    // real fog reach a scene that has replaced the ambient layers.
+    function presetTint(type, ref) {
+        let tint = ref;
+        for (const p of activePresets) {
+            const t = (p.tints ?? {})[type];
+            if (t !== undefined)
+                tint = t;
+        }
+        return _colorRef(tint);
+    }
+
+    function presetGain(type) {
+        let gain = 1;
+        for (const p of activePresets) {
+            const g = (p.strength ?? {})[type];
+            if (typeof g === "number")
+                gain *= g;
+        }
+        return gain;
+    }
+
     // Public token-ref resolver for effect data outside `layers`
     // (a mood backdrop's veil, D-045).
     function colorRef(ref) {

@@ -123,6 +123,14 @@ Item {
         value: governor.sceneMountAllowed
     }
 
+    // The plate kind draws fog and light over its painting (D-097), so
+    // the ambient fog, particles and rain would double it.
+    Binding {
+        target: ShellState
+        property: "sceneOwnsAtmosphere"
+        value: governor.sceneMountAllowed && Theme.wallpaperScene?.kind === "plate"
+    }
+
     Binding {
         target: ShellState
         property: "sceneRunning"
@@ -242,6 +250,7 @@ Item {
                     declared: Theme.wallpaperScene !== null,
                     kind: Theme.wallpaperScene?.kind ?? null,
                     plate: Theme.scenePlateFor(WallpaperState.current)?.still ?? null,
+                    ownsAtmosphere: ShellState.sceneOwnsAtmosphere,
                     pref: PrefsState.liveWallpaper,
                     allowed: governor.sceneAllowed,
                     running: ShellState.sceneRunning,

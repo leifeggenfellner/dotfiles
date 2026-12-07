@@ -178,6 +178,28 @@ Rectangle {
         return live.length > 0 ? live : root._fallbackImageSource;
     }
 
+    // The desktop's plate scene (D-097) when the wallpaper has one:
+    // rice-lock-screen exports its motion map, points and tints. The
+    // host lends the component by kind (D-095); without either, the
+    // picture drifts alone.
+    readonly property var _plate: {
+        const motion = _env("RICE_LOTM_LOCK_PLATE_MOTION", "");
+        if (motion.length === 0)
+            return null;
+        const pair = (v, d) => {
+            const n = _env(v, d).trim().split(/\s+/).map(Number);
+            return n.length === 2 && n.every(x => isFinite(x)) ? n : d.split(" ").map(Number);
+        };
+        return {
+            motion: _fileUrl(motion),
+            light: pair("RICE_LOTM_LOCK_PLATE_LIGHT", "0.5 0.5"),
+            centre: pair("RICE_LOTM_LOCK_PLATE_CENTRE", "0.5 0.5"),
+            shafts: Number(_env("RICE_LOTM_LOCK_PLATE_SHAFTS", "0")) || 0,
+            fog: _env("RICE_LOTM_LOCK_PLATE_FOG", _env("RICE_LOTM_LOCK_ORBIT", "#9db4c0")),
+            glow: _env("RICE_LOTM_LOCK_PLATE_GLOW", _env("RICE_LOTM_LOCK_ACCENT", "#c9a063"))
+        };
+    }
+
     WallpaperScene {
         id: scene
         anchors.fill: parent
@@ -186,6 +208,8 @@ Rectangle {
         fallback: root._fallbackImageSource
         reduceMotion: root._reduceMotion
         leaving: root.leaving
+        plate: root._plate
+        plateComponent: typeof sceneComponents !== "undefined" && sceneComponents ? (sceneComponents["plate"] ?? null) : null
         z: -600
     }
 

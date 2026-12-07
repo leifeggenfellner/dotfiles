@@ -8,7 +8,8 @@ import "../../components/effects"
 // Per-monitor atmosphere surface (D-021): mounts the theme's
 // resolved effect layers (core/Effects) between the wallpaper and
 // application windows — or, while this screen shows a workspace
-// with a mood (D-045), the mood's layers. Input-transparent (empty mask) and mapped
+// with a mood (D-045), the mood's layers; under a plate scene
+// (D-097) only the vignette. Input-transparent (empty mask) and mapped
 // only while the governor says so — when ambient is off the window
 // is unmapped and the Loader unloaded, so the steady-state cost is
 // exactly zero (motion-contract budget).
@@ -19,7 +20,10 @@ PanelWindow {
     required property var modelData
     screen: modelData
 
-    readonly property var layers: ShellState.moods[modelData.name]?.layers ?? Effects.layers
+    // A scene that paints its own atmosphere (D-097) keeps only the
+    // vignette; the rest would double its fog.
+    readonly property var _all: ShellState.moods[modelData.name]?.layers ?? Effects.layers
+    readonly property var layers: ShellState.sceneOwnsAtmosphere ? _all.filter(l => l.type === "vignette") : _all
 
     visible: ShellState.ambientActive && layers.length > 0
 

@@ -2529,6 +2529,33 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 - Why: the user's paintings should be the wallpaper, with only fog,
   light and the storm moving, and no scenery drawn by the shell.
 
+### D-098 — Plate scenes own their atmosphere; sky presets and the lock follow
+
+- Date: 2026-12-07 · Status: active · Extends D-021, D-046, D-091, D-095,
+  D-097 · #100 P3 (#106)
+- While a `plate` scene is mounted (D-097), `AmbientController` sets
+  `ShellState.sceneOwnsAtmosphere` and `AmbientLayer` keeps only the
+  vignette: the plate paints its own fog and light, so ambient fog,
+  particles and rain would double it (rain streaks over the hall).
+  Soul Sea does not own its atmosphere, so Sunless's ash mist stays.
+- Sky presets reach the plate through `Effects.presetTint(type, ref)` and
+  `Effects.presetGain(type)`: the scene's fog takes the preset's fog tint
+  and strength, its light the particles tint. LoTM's Crimson Moon turns
+  the fog crimson; real fog thickens it (the shader's new `fogStrength`,
+  clamped to 0..2, the fog's coverage capped at 0.92). The rain preset
+  only adds a layer, so it no longer shows under a plate, as no weather
+  reaches the palace.
+- **D-095 extension:** lock hosts lend `"plate"` beside `"soul-sea"`.
+  `rice-lock-screen`'s `lotm` branch looks up the plate for the
+  wallpaper it exports (D-091) and passes its motion map, points,
+  shafts and resolved tints as `RICE_LOTM_LOCK_PLATE_*`. The LoTM lock
+  runs the plate inside its drifting picture, so they move together, and
+  drops its own dust motes while the plate is ready. A still without a
+  plate, a missing kind or a failed shader leaves the drifting picture as
+  before. The lock does not follow sky presets (it has no sky state).
+- Why: the paintings carry the theme's atmosphere now; the old layers
+  and the plate fighting over the same screen looked wrong.
+
 ---
 
 ## Legacy imports

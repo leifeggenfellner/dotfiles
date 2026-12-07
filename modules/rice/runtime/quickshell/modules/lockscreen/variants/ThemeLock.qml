@@ -36,12 +36,18 @@ Item {
     // shader code or imports runtime paths; it asks the host by name
     // and falls back to its still image when the kind is missing.
     readonly property var sceneComponents: ({
-            "soul-sea": soulSeaComponent
+            "soul-sea": soulSeaComponent,
+            "plate": plateComponent
         })
 
     Component {
         id: soulSeaComponent
         SoulSea {}
+    }
+
+    Component {
+        id: plateComponent
+        Plate {}
     }
 
     Process {

@@ -41,6 +41,10 @@ Item {
     // sceneHover: screen name → pointer over that screen's scene,
     // written by the scene surface for the governor to read.
     property bool sceneMounted: false
+    // A mounted scene that paints its own atmosphere (the plate kind,
+    // D-097): ambient fog, particles and rain stay off; the vignette
+    // stays. Set by AmbientController.
+    property bool sceneOwnsAtmosphere: false
     property var sceneRunning: ({})
     property var sceneHover: ({})
     // Cue names silenced one by one (D-057), from PrefsState.

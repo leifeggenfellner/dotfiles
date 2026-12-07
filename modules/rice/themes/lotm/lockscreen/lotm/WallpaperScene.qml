@@ -7,6 +7,10 @@ import QtQuick
 // wake(); on `leaving` the picture eases in a touch as the lock
 // fades out.
 //
+// When the wallpaper is one of the desktop's plates (D-097), the host's
+// `plate` component runs inside the picture, so it drifts with it, and
+// its own fog, light and motes replace the dust motes here.
+//
 // Motion pauses after `idleAfter` ms without `wake()`, holding its
 // place; `reduceMotion` keeps the picture still and the motes away.
 // If `source` fails to load, `fallback` is tried once.
@@ -19,10 +23,14 @@ Item {
     property bool reduceMotion: false
     property int idleAfter: 30000
     property bool leaving: false
+    // { motion, light: [x, y], centre: [x, y], shafts, fog, glow } or null.
+    property var plate: null
+    property Component plateComponent: null
 
     readonly property bool ready: picture.status === Image.Ready
     property bool awake: true
     readonly property bool moving: awake && !reduceMotion
+    readonly property bool plated: plateLoader.item !== null && plateLoader.item.ready
 
     function wake() {
         awake = true;
@@ -78,6 +86,26 @@ Item {
             }
         }
 
+        // The plate draws over the picture in the picture's own frame.
+        Loader {
+            id: plateLoader
+            anchors.fill: parent
+            active: scene.plate !== null && scene.plateComponent !== null && picture.source.toString() === scene.source.toString()
+            sourceComponent: scene.plateComponent
+            onLoaded: {
+                const p = scene.plate;
+                item.interactive = false;
+                item.still = Qt.binding(() => picture.source);
+                item.motion = p.motion;
+                item.lightAt = Qt.vector2d(p.light[0], p.light[1]);
+                item.centre = Qt.vector2d(p.centre[0], p.centre[1]);
+                item.shafts = p.shafts;
+                item.fogTint = p.fog;
+                item.lightTint = p.glow;
+                item.running = Qt.binding(() => scene.moving);
+            }
+        }
+
         SequentialAnimation on drift {
             loops: Animation.Infinite
             running: !scene.reduceMotion
@@ -100,7 +128,7 @@ Item {
     // Dust in the light: small, soft, slow. Each mote rises the
     // height of the screen over 20–36 s, swaying, fading in and out.
     Repeater {
-        model: scene.reduceMotion ? 0 : 22
+        model: scene.reduceMotion || scene.plated ? 0 : 22
 
         Rectangle {
             id: mote

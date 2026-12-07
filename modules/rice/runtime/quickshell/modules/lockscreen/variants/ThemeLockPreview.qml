@@ -21,12 +21,18 @@ Item {
 
     // Same contract as ThemeLock (D-095).
     readonly property var sceneComponents: ({
-            "soul-sea": soulSeaComponent
+            "soul-sea": soulSeaComponent,
+            "plate": plateComponent
         })
 
     Component {
         id: soulSeaComponent
         SoulSea {}
+    }
+
+    Component {
+        id: plateComponent
+        Plate {}
     }
 
     QtObject {

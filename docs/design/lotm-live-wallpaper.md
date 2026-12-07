@@ -1,8 +1,9 @@
 # Above the Gray Fog: LoTM's live wallpaper
 
-Status: **in progress**. P0 (plates and the login draw, D-096, #103), the
-P1 spike (#104) and P2 (the plate kind, D-097, #105) are done; next is P3
-(#106). Tracking issue: #100. The interactive prototype
+Status: **done**. P0 (plates and the login draw, D-096, #103), the P1
+spike (#104), P2 (the plate kind, D-097, #105) and P3 (atmosphere, sky
+and lock, D-098, #106) have landed. Still to verify on the real machine:
+a lock and unlock with a plate, and suspend while locked. Tracking issue: #100. The interactive prototype
 is `docs/design/prototypes/lotm-plates.html` (open it in a browser from
 the repo; it needs WebGL). The proposal is published as a private
 artifact: https://claude.ai/artifact/B4NKUjMoP9iFXC3yRGMyRW
@@ -156,9 +157,28 @@ desktop is exposed animate, which bounds that in practice; if it shows
 up in battery life or heat, the next lever is a lower frame rate on
 large outputs, for both kinds.
 
-### P3: ambient, sky presets and lock (#106)
+### P3: ambient, sky presets and lock (#106) ✅
 
-`AmbientController` hides LoTM's fog band, embers and rain where a plate
-runs and keeps the vignette. The Crimson Moon tints the scene's fog and
-light; real fog thickens it. The lock host lends `plate` (D-095). Reduced
-motion, battery and fullscreen hold the still under the existing policy.
+Landed as D-098.
+
+- A mounted plate keeps only the vignette from the ambient layers; the
+  scene's fog replaces the fog band, embers and rain.
+- Sky presets reach the scene's own fog and light: the Crimson Moon
+  tints them crimson, real fog thickens the fog (up to 2×), rain adds
+  nothing.
+- The lock hosts lend `plate`, `rice-lock-screen` exports the plate for
+  the wallpaper the lock wears, and the LoTM lock runs it inside its
+  drifting picture in place of its own dust motes.
+
+#### P3 results (2026-12-07, headless)
+
+- The built shell with LoTM's manifest and a private awww, the hall on
+  screen, sky forced with `sky setMoon` / `sky setWeather`: rain shows
+  no streaks; the full moon turns the fog crimson; fog thickens it;
+  `ambient status` reports `ownsAtmosphere: true` throughout.
+- `rice-lock-screen --preview --dry-run` under `bash -x` exports the
+  hall's and the vortex's plates (the vortex's tints resolved from
+  `scene.*`) and nothing for `klein_chair.jpg`.
+- Lock previews of both plates (a scratch runtime copy with the preview
+  window as a `FloatingWindow`) show the fog and light over the drifting
+  picture, under the clock and the passphrase.

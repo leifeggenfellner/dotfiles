@@ -115,8 +115,10 @@ PanelWindow {
             lightAt: Qt.vector2d(p.light[0], p.light[1])
             centre: p.centre ? Qt.vector2d(p.centre[0], p.centre[1]) : Qt.vector2d(0.5, 0.5)
             shafts: p.shafts ?? 0
-            fogTint: Effects.colorRef(p.tints.fog)
-            lightTint: Effects.colorRef(p.tints.light)
+            // Sky presets reach the scene's fog and light (D-046, D-097).
+            fogTint: Effects.presetTint("fog", p.tints.fog)
+            lightTint: Effects.presetTint("particles", p.tints.light)
+            fogStrength: Effects.presetGain("fog")
         }
     }
 }

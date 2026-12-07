@@ -332,6 +332,23 @@ _: {
                 export RICE_LOTM_LOCK_UNLOCK_SOUND="$lotm_lock_unlock_sound"
               fi
               [ -z "''${RICE_LOCK_UNLOCK_SOUND:-}" ] && [ -n "''${RICE_LOTM_LOCK_UNLOCK_SOUND:-}" ] && export RICE_LOCK_UNLOCK_SOUND="$RICE_LOTM_LOCK_UNLOCK_SOUND"
+              # The plate scene (D-097) for the wallpaper the lock wears:
+              # its motion map and points, and its tints resolved from
+              # token refs. Nothing is exported for a still without one.
+              if [ -n "''${RICE_LOTM_LOCK_WALLPAPER:-}" ]; then
+                plate=$($JQ -c --arg n "$(basename "$RICE_LOTM_LOCK_WALLPAPER")" \
+                  '.assets.wallpaperScene // {} | select(.kind == "plate") | .plates[] | select(.still == $n)' "$MANIFEST" | head -n 1)
+                if [ -n "$plate" ]; then
+                  ref() { $JQ -r --arg r "$1" '($r | split(".")) as $p | .tokens.colors[$p[0]][$p[1]] // empty' "$MANIFEST"; }
+                  plate_root=$($JQ -r '.assets.root // empty' "$MANIFEST")
+                  export RICE_LOTM_LOCK_PLATE_MOTION="$plate_root/$($JQ -r '.motion' <<<"$plate")"
+                  export RICE_LOTM_LOCK_PLATE_LIGHT="$($JQ -r '.light | join(" ")' <<<"$plate")"
+                  export RICE_LOTM_LOCK_PLATE_CENTRE="$($JQ -r '(.centre // [0.5, 0.5]) | join(" ")' <<<"$plate")"
+                  export RICE_LOTM_LOCK_PLATE_SHAFTS="$($JQ -r '.shafts // 0' <<<"$plate")"
+                  export RICE_LOTM_LOCK_PLATE_FOG="$(ref "$($JQ -r '.tints.fog' <<<"$plate")")"
+                  export RICE_LOTM_LOCK_PLATE_GLOW="$(ref "$($JQ -r '.tints.light' <<<"$plate")")"
+                fi
+              fi
             fi
             ;;
           sunless)

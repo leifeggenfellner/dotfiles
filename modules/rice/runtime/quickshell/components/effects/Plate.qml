@@ -31,6 +31,8 @@ Item {
     property vector2d lightAt: Qt.vector2d(0.5, 0.5)
     property vector2d centre: Qt.vector2d(0.5, 0.5)
     property real shafts: 0
+    // Fog density gain (sky presets, D-046): 1 = as painted, up to 2.
+    property real fogStrength: 1
     property color fogTint: "gray"
     property color lightTint: "white"
 
@@ -104,6 +106,7 @@ Item {
             property real time: root._t
             property real hover: root._hover
             property real shafts: root.shafts
+            property real fogStrength: Math.max(0, Math.min(2, root.fogStrength))
             property real plateAspect: plateImage.implicitHeight > 0 ? plateImage.implicitWidth / plateImage.implicitHeight : 1.6
             property vector2d mouse: Qt.vector2d(root._mx, root._my)
             property vector2d resolution: Qt.vector2d(Math.max(1, width), Math.max(1, height))

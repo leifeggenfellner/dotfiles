@@ -1570,3 +1570,20 @@ under #100).
   on shitbox against Soul Sea (hall 1.12×, vortex 1.0×).
 - Next: P3, ambient layers, sky presets and the lock (#106).
 
+## Phase 84 — LoTM live wallpaper P3: atmosphere, sky and lock ✅
+
+Concretized as D-098; P3 of `docs/design/lotm-live-wallpaper.md` (#106,
+under #100).
+
+- ✅ A mounted plate keeps only the vignette from the ambient layers.
+- ✅ Sky presets reach the plate: Crimson Moon tints its fog and light,
+  real fog thickens it; no rain under the palace.
+- ✅ Lock hosts lend `plate`; the LoTM lock runs it inside its drifting
+  picture, with tints and points from `rice-lock-screen`.
+- Verified: lint, manifest validation; headless shell under rain, full
+  moon, fog and clear sky (`sky setMoon/setWeather` IPC); the launcher's
+  exports for the hall, the vortex and a fan-art still; headless lock
+  previews of both plates.
+- Not yet verified: a real lock and unlock with a plate, suspend while
+  locked.
+

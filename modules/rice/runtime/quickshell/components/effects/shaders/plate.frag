@@ -28,6 +28,7 @@ layout(std140, binding = 0) uniform buf {
     float hover;
     float shafts;      // 0..1: light shafts and motes toward `lightAt`
     float plateAspect; // plate width / height
+    float fogStrength; // 1 = as painted; sky presets thicken it (D-097)
     vec2 mouse;        // screen uv
     vec2 resolution;   // pixels
     vec2 lightAt;      // plate uv of the light source
@@ -151,7 +152,7 @@ void main() {
         vec2 q = vec2(pv.x * plateAspect * 1.1, pv.y * 2.4);
         vec2 w = vec2(fbm(q + t * 0.03, 3), fbm(q + vec2(5.2, 1.3) - t * 0.025, 3));
         float f = fbm(q * 1.2 + 2.0 * w + vec2(-t * 0.04, t * 0.01), 4);
-        float fa = smoothstep(0.35, 0.9, f) * m.r * 0.7 * (1.0 - clear * 0.8);
+        float fa = min(0.92, smoothstep(0.35, 0.9, f) * m.r * 0.7 * fogStrength * (1.0 - clear * 0.8));
         vec3 fc = fogTint.rgb * (0.35 + 0.4 * f);
         rgb = rgb * (1.0 - fa) + fc * fa;
         alpha = alpha + fa * (1.0 - alpha);
