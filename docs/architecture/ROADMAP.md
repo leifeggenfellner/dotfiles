@@ -1538,3 +1538,19 @@ Concretized as D-095; S3 of `docs/design/shadow-slave-sunless.md` (#101).
   lock with wrong and right passwords. Suspend, hotplug and the kill test
   still to do.
 - Next: S4, the Sunless Runes font.
+
+## Phase 82 — LoTM live wallpaper P0: plates and the login draw ✅
+
+Concretized as D-096; P0 of `docs/design/lotm-live-wallpaper.md` (#103,
+under #100).
+
+- ✅ `hall.jpg` and `vortex.jpg` from a committed Real-ESRGAN recipe;
+  `wallpapers/CREDITS.md`.
+- ✅ `assets.wallpaperWeights` with validation and negative cases; the
+  theme index carries it.
+- ✅ `wallpaper-restore` draws weighted at the first login after a boot;
+  LoTM: hall 4, vortex 1.
+- Verified: manifest-validation and theme-switch checks; 1000 simulated
+  boots with awww stubbed (805 hall, 195 vortex); Cyberpunk's uniform
+  draw unchanged.
+- Next: P1, the plate shader spike (#104).

@@ -46,6 +46,8 @@ let
         then "${authored}"
         else "${swatchPreview name built.manifest.tokens}";
       wallpapers = built.manifest.assets.wallpapers or [ ];
+      # Login draw weights by basename (D-096); empty = uniform draw.
+      wallpaperWeights = built.manifest.assets.wallpaperWeights or { };
     };
 
   index = {

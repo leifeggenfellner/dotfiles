@@ -104,7 +104,7 @@ let
         [ "standard" "enter" "exit" "emphasis" ]
         (get [ "motion" "easings" ] tokens))
       (checkClosed "assets"
-        [ "lockscreenVariant" "logo" "launcherIcon" "icons" "sounds" "art" "rasterize" "wallpaperScene" ]
+        [ "lockscreenVariant" "logo" "launcherIcon" "icons" "sounds" "art" "rasterize" "wallpaperScene" "wallpaperWeights" ]
         (theme.assets or { }))
     ]
     ++ lib.optionals (tokens ? effects) [
@@ -837,6 +837,29 @@ let
       sceneTints
   );
 
+  # Login draw weights (D-096): wallpaper basename → positive integer.
+  # When present, the first login after a boot draws only from these,
+  # weighted; the rest stay selectable by hand.
+  weightChecks = lib.optionals (theme ? assets.wallpaperWeights) (
+    let
+      w = theme.assets.wallpaperWeights;
+      at = "assets.wallpaperWeights";
+      names = map baseNameOf wallpapers;
+    in
+    [
+      (if builtins.isAttrs w && w != { } then true
+      else fail "${at} must be a non-empty set of wallpaper basename = weight")
+    ]
+    ++ lib.mapAttrsToList
+      (name: weight:
+        if !(lib.elem name names) then
+          fail "${at}.\"${name}\" is not one of the theme's wallpapers [${lib.concatStringsSep " " names}]"
+        else if !(builtins.isInt weight && weight > 0) then
+          fail "${at}.\"${name}\" must be a positive integer, got ${builtins.toJSON weight}"
+        else true)
+      (if builtins.isAttrs w then w else { })
+  );
+
   # Sky conditions a preset may key on (D-046); the runtime's
   # SkyController is the only source of these names.
   skyConditions = [ "fullMoon" "rain" "fog" ];
@@ -1041,7 +1064,7 @@ let
   };
 
   checks = schemaChecks ++ descriptorChecks ++ tokenChecks ++ metricRangeChecks ++ metaChecks ++ iconChecks ++ soundChecks ++ rasterChecks
-    ++ motionExtraChecks ++ effectChecks ++ chromeChecks ++ pluginChecks ++ sceneChecks;
+    ++ motionExtraChecks ++ effectChecks ++ chromeChecks ++ pluginChecks ++ sceneChecks ++ weightChecks;
 in
 {
   inherit manifest;

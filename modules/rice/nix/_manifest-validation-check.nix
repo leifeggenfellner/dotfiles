@@ -224,6 +224,16 @@ let
       (removeAtPath [ "assets" "wallpaperScene" "tints" "danger" ] sunless))
     (evaluates "shadow-slave"
       (setAtPath [ "assets" "wallpaperScene" "cores" ] 7 sunless))
+    # Login draw weights (D-096): known basenames, positive integers,
+    # never empty.
+    (evaluates "lotm"
+      (setAtPath [ "assets" "wallpaperWeights" "missing.jpg" ] 1 lotm))
+    (evaluates "lotm"
+      (setAtPath [ "assets" "wallpaperWeights" "hall.jpg" ] 0 lotm))
+    (evaluates "lotm"
+      (setAtPath [ "assets" "wallpaperWeights" "hall.jpg" ] "4" lotm))
+    (evaluates "lotm"
+      (lotm // { assets = lotm.assets // { wallpaperWeights = { }; }; }))
     (evaluates "lotm"
       (setAtPath [ "plugins" ]
         [ ((builtins.head lotm.plugins) // { custom = true; }) ]

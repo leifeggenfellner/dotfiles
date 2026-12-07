@@ -2470,6 +2470,31 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 - Why: the Sunless design's lock, and a theme-blind way for any future
   lock to wear a live scene.
 
+### D-096 — Weighted login draw for theme wallpapers; LoTM's painted plates
+
+- Date: 2026-12-07 · Status: active · Extends D-019 · #100 P0 (#103)
+- Themes may declare `assets.wallpaperWeights`, a set of wallpaper
+  basename = positive integer. `_manifest-lib.nix` rejects an empty set,
+  unknown basenames and non-positive or non-integer weights; the theme
+  index carries the set (empty when absent).
+- `wallpaper-restore`'s first-login-after-boot draw uses the weights when
+  the active theme declares them: only weighted wallpapers take part, and
+  the same one may come up twice running (the avoid-last rule would turn
+  a 4:1 draw into alternation). Themes without weights keep the uniform
+  draw. Later logins in the same boot, `rice-switch` and the picker are
+  unchanged, and unweighted wallpapers stay selectable by hand.
+- LoTM gains two painted plates for its live wallpaper (#100):
+  `hall.jpg` (weight 4) and `vortex.jpg` (weight 1), upscaled from
+  user-supplied artwork by a committed recipe (`wallpapers/src/render.sh`,
+  Real-ESRGAN x4plus). Generated rasters are normally built, not committed
+  (D-011), but the upscaler needs a Vulkan GPU, so the outputs are
+  committed with their sources, as the sound renders are.
+- `wallpapers/CREDITS.md` records the rights holders, personal
+  non-commercial use, and removal on request, for the plates and the
+  existing fan art.
+- Why: the user wants a random wallpaper at boot weighted 80/20 between
+  the two scenes, and P2's scene will follow whichever still was drawn.
+
 ---
 
 ## Legacy imports

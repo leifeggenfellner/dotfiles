@@ -232,6 +232,13 @@ in
     # overrides, and the rice-native lockscreen remains available as
     # `rice-lock-screen --variant default` for recovery/debugging.
     lockscreenVariant = "lotm";
+    # Login draw (D-096): the first login after a boot shows the hall
+    # four times in five and the vortex otherwise. The fan-art
+    # wallpapers stay in the picker but out of the draw.
+    wallpaperWeights = {
+      "hall.jpg" = 4;
+      "vortex.jpg" = 1;
+    };
     # Icon-name overrides: values with a "/" are files relative to
     # assets.root; anything else is a font glyph.
     icons = {

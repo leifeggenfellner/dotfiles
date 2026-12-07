@@ -53,11 +53,31 @@ _: {
         BOOT_FILE="$HOME/.config/wallpaper/boot-id"
         BOOT_ID=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || true)
         if [ -n "$NAME" ] && [ -n "$BOOT_ID" ] && [ "$(cat "$BOOT_FILE" 2>/dev/null || true)" != "$BOOT_ID" ]; then
-          mapfile -t CHOICES < <($JQ -r --arg n "$NAME" --arg cur "$SAVED" \
-            '($cur | split("/") | last) as $b | .themes[$n].wallpapers // [] | map(select((split("/") | last) != $b)) | .[]' "$INDEX" \
-            | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
-          if [ "''${#CHOICES[@]}" -gt 0 ]; then
-            WP="''${CHOICES[RANDOM % ''${#CHOICES[@]}]}"
+          # A theme with draw weights (D-096) draws only from those,
+          # weighted, and may repeat; otherwise a uniform draw.
+          mapfile -t WEIGHTED < <($JQ -r --arg n "$NAME" \
+            '.themes[$n] as $t | ($t.wallpaperWeights // {}) as $w
+             | $t.wallpapers // [] | .[]
+             | (split("/") | last) as $b
+             | select(($w[$b] | type) == "number" and $w[$b] > 0)
+             | "\($w[$b])\t\(.)"' "$INDEX" \
+            | while IFS=$'\t' read -r weight f; do [ -f "$f" ] && printf '%s\t%s\n' "$weight" "$f"; done)
+          if [ "''${#WEIGHTED[@]}" -gt 0 ]; then
+            TOTAL=0
+            for e in "''${WEIGHTED[@]}"; do TOTAL=$((TOTAL + ''${e%%$'\t'*})); done
+            ROLL=$((RANDOM % TOTAL))
+            for e in "''${WEIGHTED[@]}"; do
+              weight=''${e%%$'\t'*}
+              if [ "$ROLL" -lt "$weight" ]; then WP=''${e#*$'\t'}; break; fi
+              ROLL=$((ROLL - weight))
+            done
+          else
+            mapfile -t CHOICES < <($JQ -r --arg n "$NAME" --arg cur "$SAVED" \
+              '($cur | split("/") | last) as $b | .themes[$n].wallpapers // [] | map(select((split("/") | last) != $b)) | .[]' "$INDEX" \
+              | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
+            if [ "''${#CHOICES[@]}" -gt 0 ]; then
+              WP="''${CHOICES[RANDOM % ''${#CHOICES[@]}]}"
+            fi
           fi
           mkdir -p "$(dirname "$BOOT_FILE")"
           printf '%s\n' "$BOOT_ID" > "$BOOT_FILE"
