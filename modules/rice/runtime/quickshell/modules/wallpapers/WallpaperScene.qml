@@ -4,6 +4,7 @@ import QtQuick
 import "../../core"
 import "../../components/effects"
 import "../../services/hypr"
+import "../../services/wallpaper"
 
 // ── WallpaperScene ────────────────────────────────────────────
 // Per-screen live wallpaper (D-094): the theme's declared scene
@@ -21,7 +22,11 @@ import "../../services/hypr"
 // ShellState.sceneRunning per screen, and this surface only reports
 // whether the pointer is over it (ShellState.sceneHover).
 //
-// Cores follow workspaces 1-7 on this screen: the active one is lit,
+// A "plate" scene (D-097) plays the entry whose still awww is showing
+// (WallpaperState.current); AmbientController keeps the surface
+// unmapped when there is none.
+//
+// Soul Sea's cores follow workspaces 1-7 on this screen: the active one is lit,
 // occupied ones hold an ember. Ripples and the pointer's shadow only
 // on a bare workspace (pointer events never reach tiled gaps anyway:
 // Hyprland's resize grab zone covers them, S0).
@@ -34,6 +39,7 @@ PanelWindow {
 
     readonly property string screenName: modelData.name
     readonly property var spec: Theme.wallpaperScene
+    readonly property var plateSpec: Theme.scenePlateFor(WallpaperState.current)
     readonly property int activeWorkspace: HyprState.activeWorkspaceForScreen(screenName)
     readonly property bool bare: (HyprState.workspaceWindows[activeWorkspace] ?? 0) === 0
     readonly property var glowTargets: {
@@ -73,7 +79,7 @@ PanelWindow {
         id: sceneLoader
 
         anchors.fill: parent
-        sourceComponent: sceneWin.spec?.kind === "soul-sea" ? soulSea : null
+        sourceComponent: sceneWin.spec?.kind === "soul-sea" ? soulSea : sceneWin.plateSpec !== null ? plate : null
     }
 
     Connections {
@@ -94,6 +100,23 @@ PanelWindow {
             corona: Effects.colorRef(sceneWin.spec.tints.corona)
             core: Effects.colorRef(sceneWin.spec.tints.core)
             danger: Effects.colorRef(sceneWin.spec.tints.danger)
+        }
+    }
+
+    Component {
+        id: plate
+
+        Plate {
+            readonly property var p: sceneWin.plateSpec
+            running: ShellState.sceneRunning[sceneWin.screenName] ?? false
+            interactive: sceneWin.bare
+            still: "file://" + WallpaperState.current
+            motion: Theme.assetUrl(p.motion)
+            lightAt: Qt.vector2d(p.light[0], p.light[1])
+            centre: p.centre ? Qt.vector2d(p.centre[0], p.centre[1]) : Qt.vector2d(0.5, 0.5)
+            shafts: p.shafts ?? 0
+            fogTint: Effects.colorRef(p.tints.fog)
+            lightTint: Effects.colorRef(p.tints.light)
         }
     }
 }

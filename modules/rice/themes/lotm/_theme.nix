@@ -74,7 +74,15 @@ in
   };
 
   tokens = {
-    colors = { inherit bg fg accent state; };
+    colors = {
+      inherit bg fg accent state;
+      # The vortex plate keeps its own green (D-097): its fog and light
+      # are sampled from the painting. Scene tints only, never chrome.
+      scene = {
+        vortexFog = "#93a89a";
+        vortexLight = "#c8d88c";
+      };
+    };
 
     typography = {
       families = {
@@ -238,6 +246,28 @@ in
     wallpaperWeights = {
       "hall.jpg" = 4;
       "vortex.jpg" = 1;
+    };
+    # Live wallpaper (D-097): motion over the two painted plates, played
+    # for whichever is on screen. Points are plate uv, origin
+    # bottom-left; maps come from wallpapers/src/motion.py.
+    wallpaperScene = {
+      kind = "plate";
+      plates = [
+        {
+          still = "hall.jpg";
+          motion = "wallpapers/motion/hall.png";
+          light = [ 0.5146 0.876 ]; # the doorway beyond the pillars
+          shafts = 1.0;
+          tints = { fog = "accent.secondary"; light = "accent.primary"; };
+        }
+        {
+          still = "vortex.jpg";
+          motion = "wallpapers/motion/vortex.png";
+          light = [ 0.578 0.565 ]; # the palace gate
+          centre = [ 0.582 0.59 ]; # the eye of the storm
+          tints = { fog = "scene.vortexFog"; light = "scene.vortexLight"; };
+        }
+      ];
     };
     # Icon-name overrides: values with a "/" are files relative to
     # assets.root; anything else is a font glyph.

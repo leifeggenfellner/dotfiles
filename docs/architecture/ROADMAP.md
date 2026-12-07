@@ -1554,3 +1554,19 @@ under #100).
   boots with awww stubbed (805 hall, 195 vortex); Cyberpunk's uniform
   draw unchanged.
 - Next: P1, the plate shader spike (#104).
+
+## Phase 83 — LoTM live wallpaper P2: the plate scene kind ✅
+
+Concretized as D-097; P2 of `docs/design/lotm-live-wallpaper.md` (#105,
+under #100).
+
+- ✅ `kind = "plate"` with per-still entries (motion map, light, centre,
+  shafts, tints) and validation with negative cases; `tokens.colors.scene`.
+- ✅ `Plate.qml` over `plate.frag`; `WallpaperScene` plays the plate for
+  the still on screen; `AmbientController` unmounts when there is none.
+- ✅ LoTM: the hall and the vortex (its own green via scene colours).
+- Verified: lint, manifest validation; the built shell headless with a
+  private awww (hall, vortex, then a fan-art still unmounting); live GPU
+  on shitbox against Soul Sea (hall 1.12×, vortex 1.0×).
+- Next: P3, ambient layers, sky presets and the lock (#106).
+

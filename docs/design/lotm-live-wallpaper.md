@@ -1,7 +1,8 @@
 # Above the Gray Fog: LoTM's live wallpaper
 
-Status: **in progress**. P0 (plates and the login draw, D-096, #103) and
-the P1 spike (#104) are done; next is P2 (#105). Tracking issue: #100. The interactive prototype
+Status: **in progress**. P0 (plates and the login draw, D-096, #103), the
+P1 spike (#104) and P2 (the plate kind, D-097, #105) are done; next is P3
+(#106). Tracking issue: #100. The interactive prototype
 is `docs/design/prototypes/lotm-plates.html` (open it in a browser from
 the repo; it needs WebGL). The proposal is published as a private
 artifact: https://claude.ai/artifact/B4NKUjMoP9iFXC3yRGMyRW
@@ -107,14 +108,53 @@ Soul Sea passed.
 Not yet measured live on eDP-1: P2 runs the real component on the
 desktop and repeats the measurement there before it ships.
 
-### P2: the `plate` scene kind (#105)
+### P2: the `plate` scene kind (#105) ✅
 
-Amend D-094: `kind = "plate"` with a `plates` list (still, motion map,
-tints, optional focus). The scene for a screen is the plate whose still
-matches the persisted wallpaper (`~/.config/wallpaper/current`), and no
-scene otherwise, so a hand-picked fan-art wallpaper simply stays still.
-`components/effects/Plate.qml`, picked by kind in `WallpaperScene`. The
-vortex's greens become named colour tokens (L-005).
+Landed as D-097. The theme declares one entry per still:
+
+```nix
+wallpaperScene = {
+  kind = "plate";
+  plates = [
+    { still = "hall.jpg"; motion = "wallpapers/motion/hall.png";
+      light = [ 0.5146 0.876 ]; shafts = 1.0;
+      tints = { fog = "accent.secondary"; light = "accent.primary"; }; }
+    { still = "vortex.jpg"; motion = "wallpapers/motion/vortex.png";
+      light = [ 0.578 0.565 ]; centre = [ 0.582 0.59 ];
+      tints = { fog = "scene.vortexFog"; light = "scene.vortexLight"; }; }
+  ];
+};
+```
+
+`WallpaperScene` plays the entry whose still is the persisted wallpaper,
+so the scene follows the login draw and the picker; a fan-art still
+unmounts the scene. The vortex's fog and light colours are sampled from
+the painting into `tokens.colors.scene`.
+
+#### P2 results (2026-12-07, shitbox)
+
+- Headless, the built shell with LoTM's manifest and a private awww: the
+  hall and the vortex each mount and run (`ambient status` reports the
+  plate), and switching to `klein_chair.jpg` unmounts the scene.
+- Live GPU on the Hyprland session, the shader in a standalone config
+  beside the shell, Soul Sea in the same harness as the yardstick
+  (render-engine time, 20 s, 30 fps, half resolution):
+
+| Scene | Outputs | GPU render | vs Soul Sea |
+|---|---|---|---|
+| Soul Sea | eDP-1 | 7.5 % | 1.0× |
+| Hall | eDP-1 | 8.4 % | 1.12× |
+| Vortex | eDP-1 | 7.5 % | 1.0× |
+| Soul Sea | all three | 31.7 % | 1.0× |
+| Hall | all three | 32.5 % | 1.03× |
+
+The absolute numbers read higher than S0's 2.5 % for Soul Sea. Why is
+not pinned down (GPU clocks and background load both differ from S0's
+run), so the plate is judged by the ratio: it costs what Soul Sea costs. Three outputs cost
+about four times one (two of them are 2560×1440). Only screens whose
+desktop is exposed animate, which bounds that in practice; if it shows
+up in battery life or heat, the next lever is a lower frame rate on
+large outputs, for both kinds.
 
 ### P3: ambient, sky presets and lock (#106)
 

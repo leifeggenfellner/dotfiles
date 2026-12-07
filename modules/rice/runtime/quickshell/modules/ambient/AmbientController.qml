@@ -6,6 +6,7 @@ import "../../services/prefs"
 import "../../services/power"
 import "../../services/hypr"
 import "../../services/mpris"
+import "../../services/wallpaper"
 
 // ── AmbientController ─────────────────────────────────────────
 // The ambient governor (D-021): the ONLY place the run/pause
@@ -63,7 +64,9 @@ Item {
     // under the same gates as ambience, and per screen only while the
     // desktop is exposed: a bare workspace, or the pointer over the
     // scene in the last `sceneGraceMs` (beside a floating window).
-    readonly property bool sceneMountAllowed: Theme.wallpaperScene !== null && PrefsState.liveWallpaper
+    // A plate scene (D-097) only has something to play when the still
+    // on screen is one of its plates.
+    readonly property bool sceneMountAllowed: Theme.wallpaperScene !== null && PrefsState.liveWallpaper && (Theme.wallpaperScene.kind !== "plate" || Theme.scenePlateFor(WallpaperState.current) !== null)
     readonly property bool sceneAllowed: governor.sceneMountAllowed && Theme.motion.enabled && !PrefsState.reduceMotion && PrefsState.ambientMode !== "off" && !PowerState.onBattery && !HyprState.anyFullscreen && !governor.locked
     readonly property int sceneGraceMs: 10000
     // screen name → epoch ms until which a recent hover keeps it exposed.
@@ -237,6 +240,8 @@ Item {
                 locked: governor.locked,
                 scene: {
                     declared: Theme.wallpaperScene !== null,
+                    kind: Theme.wallpaperScene?.kind ?? null,
+                    plate: Theme.scenePlateFor(WallpaperState.current)?.still ?? null,
                     pref: PrefsState.liveWallpaper,
                     allowed: governor.sceneAllowed,
                     running: ShellState.sceneRunning,

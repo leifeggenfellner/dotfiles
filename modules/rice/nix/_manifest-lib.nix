@@ -56,9 +56,16 @@ let
         [ "colors" "typography" "metrics" "motion" "effects" "chrome" ]
         (theme.tokens or { }))
       (checkClosed "tokens.colors"
-        (lib.attrNames colorSchema)
+        (lib.attrNames colorSchema ++ [ "scene" ])
         (get [ "colors" ] tokens))
     ]
+    # Scene colours (D-097): an open group of named hex colours, for
+    # what a live wallpaper paints in its own hues (never chrome).
+    ++ lib.mapAttrsToList
+      (k: v:
+        if builtins.isString v && builtins.match "#[0-9a-fA-F]{6}" v != null then true
+        else fail "tokens.colors.scene.${k} must be \"#rrggbb\", got ${builtins.toJSON v}")
+      (tokens.colors.scene or { })
     ++ lib.mapAttrsToList
       (group: keys: checkClosed "tokens.colors.${group}" keys
         (get [ "colors" group ] tokens))
@@ -814,27 +821,74 @@ let
   effectTypes = [ "fog" "particles" "vignette" "rain" ];
   # Live wallpaper scene (D-094): a runtime-owned shader picked by
   # `kind` from a closed list; the theme supplies only token-ref tints.
-  # The runtime draws it on the background layer over the still
-  # wallpaper, which stays as the fail-soft fallback.
-  sceneKinds = [ "soul-sea" ];
-  sceneTints = [ "corona" "core" "danger" ];
+  # The runtime draws it on the bottom layer over the still wallpaper,
+  # which stays as the fail-soft fallback.
+  #
+  # "plate" (D-097) animates painted stills: one entry per still, each
+  # with a motion map (an RGB PNG under assets/), a light source and a
+  # swirl centre in plate uv, a shafts strength and two tints. The
+  # runtime plays the entry whose still is on screen, and none for a
+  # still without one.
+  sceneKinds = [ "soul-sea" "plate" ];
+  sceneTints = {
+    soul-sea = [ "corona" "core" "danger" ];
+    plate = [ "fog" "light" ];
+  };
+  isUnit = v: (builtins.isFloat v || builtins.isInt v) && v >= 0 && v <= 1;
+  isUv = v: builtins.isList v && builtins.length v == 2 && lib.all isUnit v;
+  tintChecks = at: keys: tints:
+    [ (checkClosed at keys tints) ]
+    ++ map
+      (k:
+        if isTokenRef (tints.${k} or null) then true
+        else fail "${at}.${k} must be a colour token ref like \"fg.primary\" (L-005), got ${builtins.toJSON (tints.${k} or null)}")
+      keys;
+  plateChecks = at: wallpaperNames: i: p:
+    let pat = "${at}[${toString i}]"; in
+    if !builtins.isAttrs p then [ (fail "${pat} must be an attrset") ]
+    else
+      [
+        (checkClosed pat [ "still" "motion" "light" "centre" "shafts" "tints" ] p)
+        (if lib.elem (p.still or null) wallpaperNames then true
+        else fail "${pat}.still must name one of the theme's wallpapers [${lib.concatStringsSep " " wallpaperNames}], got ${builtins.toJSON (p.still or null)}")
+        (if builtins.isString (p.motion or null) && lib.hasSuffix ".png" (lib.toLower p.motion)
+          && builtins.pathExists (themeDir + "/assets/${p.motion}") then true
+        else fail "${pat}.motion must be a .png under assets/, got ${builtins.toJSON (p.motion or null)}")
+        (if isUv (p.light or null) then true
+        else fail "${pat}.light must be [ x y ] in 0..1, got ${builtins.toJSON (p.light or null)}")
+        (if !(p ? centre) || isUv p.centre then true
+        else fail "${pat}.centre must be [ x y ] in 0..1, got ${builtins.toJSON p.centre}")
+        (if !(p ? shafts) || isUnit p.shafts then true
+        else fail "${pat}.shafts must be a number in 0..1, got ${builtins.toJSON p.shafts}")
+        (if p ? tints then true else fail "${pat}.tints is required")
+      ]
+      ++ lib.optionals (p ? tints) (tintChecks "${pat}.tints" sceneTints.plate p.tints);
   sceneChecks = lib.optionals (theme ? assets.wallpaperScene) (
     let
       sc = theme.assets.wallpaperScene;
       at = "assets.wallpaperScene";
+      kind = sc.kind or null;
+      names = map baseNameOf wallpapers;
     in
-    [ (checkClosed at [ "kind" "tints" ] sc) ]
-    ++ [
-      (if lib.elem (sc.kind or null) sceneKinds then true
-      else fail "${at}.kind must be one of [${lib.concatStringsSep " " sceneKinds}], got ${builtins.toJSON (sc.kind or null)}")
-      (if sc ? tints then checkClosed "${at}.tints" sceneTints sc.tints
-      else fail "${at}.tints is required")
-    ]
-    ++ map
-      (k:
-        if isTokenRef (sc.tints.${k} or null) then true
-        else fail "${at}.tints.${k} must be a colour token ref like \"fg.primary\" (L-005), got ${builtins.toJSON (sc.tints.${k} or null)}")
-      sceneTints
+    if !(lib.elem kind sceneKinds) then
+      [ (fail "${at}.kind must be one of [${lib.concatStringsSep " " sceneKinds}], got ${builtins.toJSON kind}") ]
+    else if kind == "plate" then
+      [
+        (checkClosed at [ "kind" "plates" ] sc)
+        (if builtins.isList (sc.plates or null) && sc.plates != [ ] then true
+        else fail "${at}.plates must be a non-empty list")
+        (let stills = map (p: p.still or null) (sc.plates or [ ]); in
+        if lib.length (lib.unique stills) == lib.length stills then true
+        else fail "${at}.plates: each still may appear once")
+      ]
+      ++ lib.concatLists (lib.imap0 (plateChecks "${at}.plates" names)
+        (if builtins.isList (sc.plates or null) then sc.plates else [ ]))
+    else
+      [
+        (checkClosed at [ "kind" "tints" ] sc)
+        (if sc ? tints then true else fail "${at}.tints is required")
+      ]
+      ++ lib.optionals (sc ? tints) (tintChecks "${at}.tints" sceneTints.${kind} sc.tints)
   );
 
   # Login draw weights (D-096): wallpaper basename → positive integer.
@@ -868,7 +922,7 @@ let
   # path is relative to tokens.colors and must resolve there.
   isTokenRef = v:
     builtins.isString v
-    && builtins.match "(bg|fg|accent|state)\\.[a-zA-Z0-9]+" v != null
+    && builtins.match "(bg|fg|accent|state|scene)\\.[a-zA-Z0-9]+" v != null
     && lib.hasAttrByPath (lib.splitString "." v) tokens.colors;
   layerCheck = l:
     if !builtins.isAttrs l

@@ -21,6 +21,16 @@ let
   setAtPath = path: value: attrs:
     lib.recursiveUpdate attrs (lib.setAttrByPath path value);
 
+  # LoTM with its first plate rewritten by f (D-097 negative cases).
+  withPlate = f: lotm // {
+    assets = lotm.assets // {
+      wallpaperScene = lotm.assets.wallpaperScene // {
+        plates = [ (f (builtins.head lotm.assets.wallpaperScene.plates)) ]
+          ++ builtins.tail lotm.assets.wallpaperScene.plates;
+      };
+    };
+  };
+
   evaluates = themeName: theme:
     (builtins.tryEval
       (builtins.deepSeq
@@ -224,6 +234,26 @@ let
       (removeAtPath [ "assets" "wallpaperScene" "tints" "danger" ] sunless))
     (evaluates "shadow-slave"
       (setAtPath [ "assets" "wallpaperScene" "cores" ] 7 sunless))
+    # Plate scenes (D-097): known stills, existing motion maps, points in
+    # 0..1, token-ref tints, each still once; scene colours are hex.
+    (evaluates "lotm" (withPlate (p: p // { still = "missing.jpg"; })))
+    (evaluates "lotm" (withPlate (p: p // { motion = "wallpapers/motion/missing.png"; })))
+    (evaluates "lotm" (withPlate (p: p // { light = [ 0.5 1.5 ]; })))
+    (evaluates "lotm" (withPlate (p: p // { centre = [ 0.5 ]; })))
+    (evaluates "lotm" (withPlate (p: p // { shafts = 2; })))
+    (evaluates "lotm" (withPlate (p: p // { tints = p.tints // { fog = "#9db4c0"; }; })))
+    (evaluates "lotm" (withPlate (p: p // { tints = p.tints // { fog = "scene.missing"; }; })))
+    (evaluates "lotm" (withPlate (p: removeAttrs p [ "tints" ])))
+    (evaluates "lotm" (withPlate (p: p // { custom = true; })))
+    (evaluates "lotm" (lotm // {
+      assets = lotm.assets // {
+        wallpaperScene = lotm.assets.wallpaperScene // {
+          plates = lotm.assets.wallpaperScene.plates ++ [ (builtins.head lotm.assets.wallpaperScene.plates) ];
+        };
+      };
+    }))
+    (evaluates "lotm" (setAtPath [ "assets" "wallpaperScene" "tints" ] { fog = "accent.secondary"; } lotm))
+    (evaluates "lotm" (setAtPath [ "tokens" "colors" "scene" "vortexFog" ] "green" lotm))
     # Login draw weights (D-096): known basenames, positive integers,
     # never empty.
     (evaluates "lotm"

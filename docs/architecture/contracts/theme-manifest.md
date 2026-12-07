@@ -31,6 +31,8 @@ and exposes it exclusively through the `Theme` facade.
       fg      = { primary; muted; subtle; };
       accent  = { primary; secondary; tertiary; };
       state   = { ok; warn; danger; info; };
+      scene   = { };                # optional, D-097: open set of name = "#rrggbb",
+                                    # referenced as "scene.<name>"; scene tints only
     };
     typography = {
       families = { display; sans; mono; };
@@ -118,6 +120,19 @@ and exposes it exclusively through the `Theme` facade.
         danger = "accent.tertiary"; # a refused unlock (lock variant)
       };
     };                             # the still wallpaper stays as the fallback
+    # or, D-097, motion over painted stills:
+    # wallpaperScene = {
+    #   kind = "plate";
+    #   plates = [{                  # non-empty; each still once
+    #     still = "hall.jpg";        # basename of one of the theme's wallpapers
+    #     motion = "wallpapers/motion/hall.png"; # RGB PNG under assets/:
+    #                                #   R fog, G light, B swirl
+    #     light = [ 0.51 0.88 ];     # plate uv (origin bottom-left) of the light
+    #     centre = [ 0.5 0.5 ];      # optional: swirl centre (default the middle)
+    #     shafts = 1.0;              # optional 0..1: shafts and motes (default 0)
+    #     tints = { fog = "accent.secondary"; light = "accent.primary"; };
+    #   }];
+    # };                           # plays only while its still is on screen
     wallpaperWeights = {           # optional, D-096: first-login-after-boot draw
       "hall.jpg" = 4;              # wallpaper basename = positive integer; only
       "vortex.jpg" = 1;            # these take part, weighted; others stay pickable

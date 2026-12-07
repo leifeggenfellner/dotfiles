@@ -39,6 +39,9 @@ QtObject {
             readonly property color danger: theme._t.colors.state.danger
             readonly property color info: theme._t.colors.state.info
         }
+        // Named scene colours (D-097): an open set of "#rrggbb" a live
+        // wallpaper paints in its own hues. Never used for chrome.
+        readonly property var scene: theme._t.colors.scene ?? ({})
     }
 
     readonly property QtObject typography: QtObject {
@@ -228,7 +231,20 @@ QtObject {
 
     // Live wallpaper scene (D-094): { kind, tints { corona, core,
     // danger } } with token-ref tints, or null when the theme has none.
+    // The "plate" kind (D-097) instead carries { kind, plates: [ { still,
+    // motion, light, centre?, shafts?, tints { fog, light } } ] }.
     readonly property var wallpaperScene: ManifestLoader.manifest.assets.wallpaperScene ?? null
+
+    // The plate entry (D-097) for a wallpaper path: the one whose still
+    // has the same file name, or null (no plate scene, or a still the
+    // theme gave no motion).
+    function scenePlateFor(path) {
+        const sc = wallpaperScene;
+        if (!sc || sc.kind !== "plate" || typeof path !== "string" || path.length === 0)
+            return null;
+        const name = path.split("/").pop();
+        return (sc.plates ?? []).find(p => p.still === name) ?? null;
+    }
 
     // ── Theme catalog (switch machinery, D-018) ───────────────
     // Every Nix-built theme from the themes.json index; empty when

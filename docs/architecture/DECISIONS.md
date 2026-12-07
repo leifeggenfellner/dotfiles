@@ -2495,6 +2495,40 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 - Why: the user wants a random wallpaper at boot weighted 80/20 between
   the two scenes, and P2's scene will follow whichever still was drawn.
 
+### D-097 — The "plate" scene kind: motion over painted stills
+
+- Date: 2026-12-07 · Status: active · Amends D-094 · #100 P2 (#105)
+- **D-094 amendment:** a scene kind may carry per-still data, not only
+  tints. `kind = "plate"` takes `plates`, a non-empty list of
+  `{ still; motion; light; centre?; shafts?; tints = { fog; light; }; }`:
+  `still` names one of the theme's wallpapers, `motion` an RGB PNG under
+  `assets/` (R fog, G light, B swirl), `light` and `centre` points in plate
+  uv, `shafts` 0..1. Numbers are allowed here because they describe the
+  painting (where its light and its storm are), not the effect; the
+  shader and every effect constant stay in the runtime. `soul-sea` keeps
+  its closed `tints`.
+- New optional colour group `tokens.colors.scene`: an open set of named
+  `#rrggbb`, referenced as `scene.<name>`, for a scene that keeps its
+  painting's own hues (the LoTM vortex's green). Scene tints only; chrome
+  stays on the fixed groups (D-079's one-gold rule holds).
+- Runtime: `components/effects/Plate.qml` wraps `plate.frag` (P1). It
+  draws only what moves, premultiplied over awww's still, at half
+  resolution and 30 fps; until both images load, or if the shader fails,
+  it draws nothing. `WallpaperScene` plays the plate whose still has the
+  persisted wallpaper's file name (`Theme.scenePlateFor(WallpaperState.current)`),
+  so the scene follows the login draw (D-096) and the picker. With no
+  matching plate, `AmbientController` keeps the surface unmounted.
+- The pointer parts the fog on a bare workspace only, as D-094's ripples.
+- LoTM opts in with the hall and the vortex; the fan-art wallpapers stay
+  still.
+- Budget, live on shitbox with Soul Sea in the same harness: hall 1.12×
+  and vortex 1.0× Soul Sea on eDP-1. All three outputs at once (one
+  1920×1200, two 2560×1440) cost about four times one, the same for both
+  kinds; the existing exposure policy (only screens with a bare desktop
+  or a recent hover animate) is what keeps that bounded.
+- Why: the user's paintings should be the wallpaper, with only fog,
+  light and the storm moving, and no scenery drawn by the shell.
+
 ---
 
 ## Legacy imports
