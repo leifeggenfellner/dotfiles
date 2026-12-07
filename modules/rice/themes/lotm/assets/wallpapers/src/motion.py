@@ -61,7 +61,7 @@ def hall():
                      0.35 * np.exp(-((v - 0.50) / 0.07) ** 2))
     # Light: the ember-lit pillar edges (warm highlights) and the doorway.
     warm = smoothstep(0.05, 0.22, c[..., 0] - c[..., 2]) * smoothstep(0.15, 0.6, lum(c))
-    door = np.exp(-dist(u, v, 0.4935, 0.8842) * 18.0)
+    door = np.exp(-dist(u, v, 0.4900, 0.8867) * 18.0)
     light = np.maximum(warm * 0.8, door)
     return fog, light, np.zeros_like(u)
 

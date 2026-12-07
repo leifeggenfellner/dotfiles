@@ -187,7 +187,7 @@ void main(){
   if (uMode < .5) {
     // ── The hall ──
     col = img(uv);
-    vec2 src = vec2(.4935, .8842);
+    vec2 src = vec2(.4900, .8867);
     float flick = .72 + .18*sin(uT*1.7) + .1*n(vec2(uT*3.1, 1.));
     // warm painted edges breathe with the light
     float warm = smoothstep(.05, .22, col.r - col.b) * smoothstep(.15, .6, lum(col));

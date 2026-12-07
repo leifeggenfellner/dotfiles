@@ -51,7 +51,7 @@ removed.
 
 - Sources and recipe in `modules/rice/themes/lotm/assets/wallpapers/src/`:
   Real-ESRGAN x4plus, a 16:10 crop (the hall's crop drops a vertical
-  watermark and, since 2026-12-07, puts the table on the screen's
+  watermark and, since 2026-12-07, puts the Fool's seat on the screen's
   centre line), 2560×1600 JPEG. The upscaler needs a Vulkan GPU, so the
   plates are committed, like the sound renders. A lost GPU device exits 0
   and leaves black tiles; the recipe treats any "failed" in its log as an
@@ -123,7 +123,7 @@ wallpaperScene = {
   kind = "plate";
   plates = [
     { still = "hall.jpg"; motion = "wallpapers/motion/hall.png";
-      light = [ 0.4935 0.8842 ]; shafts = 1.0;
+      light = [ 0.4900 0.8867 ]; shafts = 1.0;
       tints = { fog = "accent.secondary"; light = "accent.primary"; }; }
   ];
 };

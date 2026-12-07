@@ -10,12 +10,12 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 # name  crop at 4x (WxH+X+Y)
-#   hall:   1000x563 source; the 16:10 window puts the table's centre
+#   hall:   1000x563 source; the 16:10 window puts the Fool's seat
 #           on the screen's centre and ends just before the vertical
 #           watermark at the bottom right (source x ~962), so it drops
-#           six source rows at the top and bottom.
+#           about seven source rows at the top and bottom.
 plates=(
-    "hall 3528x2205+311+24"
+    "hall 3504x2190+335+31"
 )
 
 for entry in "${plates[@]}"; do
