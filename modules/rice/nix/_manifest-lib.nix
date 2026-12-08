@@ -387,7 +387,21 @@ let
           else fail "${at}.${key} must be an int from ${toString lo} to ${toString hi}";
       in
       [
-        (checkClosed at [ "title" "subtitle" "hold" "lift" "sound" ] s)
+        (checkClosed at [ "kind" "title" "subtitle" "hold" "lift" "sound" "ring" ] s)
+        (if builtins.elem (s.kind or "fog") [ "fog" "threads" ] then true
+        else fail "${at}.kind must be one of [fog threads], got ${builtins.toJSON s.kind}")
+        # The threads kind's rune ring (D-103).
+        (if !(s ? ring) then true
+        else if (s.kind or "fog") != "threads" then fail "${at}.ring needs kind = \"threads\""
+        else if !(builtins.isAttrs s.ring) then fail "${at}.ring must be { glyphs; family; }"
+        else
+          builtins.seq (checkClosed "${at}.ring" [ "glyphs" "family" ] s.ring) (
+            if !(builtins.isString (s.ring.glyphs or null) && s.ring.glyphs != "" && builtins.stringLength s.ring.glyphs <= 256)
+            then fail "${at}.ring.glyphs must be a non-empty string of glyphs"
+            else if !(builtins.isString (s.ring.family or null) && s.ring.family != "")
+            then fail "${at}.ring.family must be a font family name"
+            else true
+          ))
         (if builtins.isString (s.title or null) then true else fail "${at}.title must be a string")
         (if !(s ? subtitle) || builtins.isString s.subtitle then true else fail "${at}.subtitle must be a string")
         (ms "hold" 0 3000)

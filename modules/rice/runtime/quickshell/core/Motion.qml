@@ -68,6 +68,18 @@ QtObject {
         readonly property int easing: Theme.motion.easings.enter
     }
 
+    // The Spell's awakening (D-103): threads gather to one point, then
+    // the runes write themselves around it.
+    readonly property QtObject spellGather: QtObject {
+        readonly property int duration: motion.enabled ? Theme.motion.durations.ceremonial : 0
+        readonly property int easing: Theme.motion.easings.enter
+    }
+
+    readonly property QtObject spellWrite: QtObject {
+        readonly property int duration: motion.enabled ? Theme.motion.durations.ceremonial : 0
+        readonly property int easing: Theme.motion.easings.emphasis
+    }
+
     readonly property QtObject instrumentSettle: QtObject {
         readonly property int duration: motion.enabled ? Theme.motion.durations.ceremonial : 0
         readonly property int easing: Theme.motion.easings.emphasis

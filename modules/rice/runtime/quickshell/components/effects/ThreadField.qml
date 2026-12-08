@@ -21,14 +21,19 @@ Item {
     // Pointer in field coordinates, and whether it is inside.
     property point pointer: Qt.point(0, 0)
     property bool pointerInside: false
+    // Gathering (D-103): each mote is drawn this far along the line to
+    // `gatherPoint`: 0 drifts freely, 1 is every mote on the point, below 0
+    // bursts them away from it.
+    property real pull: 0
+    property point gatherPoint: Qt.point(width / 2, height / 2)
 
     // Motes drift 4–12 px/s, under a pixel a frame at 20 fps.
     readonly property int frameInterval: 50
     // Thread opacity is drawn in this many steps, one stroke per step,
     // rather than one stroke per thread.
     readonly property int alphaSteps: 8
-    readonly property real linkDistance: 110
-    readonly property real reachDistance: 130
+    property real linkDistance: 110
+    property real reachDistance: 130
 
     property var _motes: []
 
@@ -75,6 +80,7 @@ Item {
     onPointerChanged: if (running)
         canvas.requestPaint()
     onPointerInsideChanged: canvas.requestPaint()
+    onPullChanged: canvas.requestPaint()
 
     function _reseed() {
         if (width <= 0 || height <= 0)
@@ -101,7 +107,12 @@ Item {
         onPaint: {
             const ctx = getContext("2d");
             ctx.reset();
-            const motes = field._motes;
+            const pull = field.pull, fx = field.gatherPoint.x, fy = field.gatherPoint.y;
+            const motes = pull === 0 ? field._motes : field._motes.map(m => ({
+                        x: m.x + (fx - m.x) * pull,
+                        y: m.y + (fy - m.y) * pull,
+                        r: m.r
+                    }));
             const n = motes.length;
             const steps = field.alphaSteps;
             const t = field.tint, r = field.reach;

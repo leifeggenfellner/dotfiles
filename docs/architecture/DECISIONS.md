@@ -2694,6 +2694,46 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
   has no theme specialisations.
 - Why: the user's boot sequence for Sunless (planned in S8b).
 
+
+### D-103 — Entering the Spell, login half: the "threads" awakening
+
+- Date: 2026-12-08 · Status: active · Extends D-053, D-101 · Sunless S8b
+  step 3 (#96)
+- `widgets.awakening.settings` gains `kind`: `"fog"` (D-053's lift, the
+  default) or `"threads"`, and for threads an optional
+  `ring = { glyphs; family; }`. Closed keys and kinds, validated with
+  negative cases (a ring without `kind = "threads"` fails).
+- `AwakeningOverlay` picks the scene once at creation (bound, the
+  fallback would swap in the fog for the last frame). `ThreadsAwakening`
+  (`modules/awakening/`), on a `bg.sunken` veil:
+  1. `Motion.spellGather`: a full-screen `ThreadField` fades in and its
+     motes pull toward one point (`pull` to 0.82);
+  2. `Motion.spellWrite`: the point flares in `accent.primary`, the
+     `RuneRing` writes its glyphs clockwise in `fg.primary`, and the
+     title surfaces under the ring with the real user and time;
+  3. `hold`, then `lift`: the threads burst outward (`pull` to −1.2) and
+     thin, the ring swells and fades, the veil lifts.
+  The scene centres at 40 % of the height, where the Soul Sea's black
+  sun sits, so the flare gives way to the sun. The controller adds the
+  two intro durations to its timer.
+- New pieces: `ThreadField` gains `pull`, `gatherPoint` and settable
+  `linkDistance`/`reachDistance` (popouts unchanged at `pull` 0;
+  `focus` is a final `Item` property, hence the name);
+  `components/effects/RuneRing`; `Motion.spellGather` and
+  `Motion.spellWrite` on the ceremonial duration.
+- Reduced motion keeps D-053's rule: no awakening at all. The S8b plan
+  suggested a title-only fade, but every kind follows one rule.
+- Sunless: `kind = "threads"`, the title "[Aspirant! Welcome to the
+  Nightmare Spell.]", the 24 Elder Futhark runes in Noto Sans Runic,
+  hold 700 ms, lift 1100 ms: about 3.6 s with its 900 ms gather and
+  900 ms write. Never input or focus, as D-053.
+- Verified: the built shell under headless sway at 4 fps from start
+  (drift-in, knot, flare, ring, title, hold, burst onto the Soul Sea);
+  LoTM's fog unchanged; reduced motion reports `reduced` and plays
+  nothing; lint and manifest validation.
+- Why: the login half of the user's Sunless boot sequence; images of
+  the Spell were inspiration only.
+
 ---
 
 ## Legacy imports

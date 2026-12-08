@@ -637,6 +637,10 @@ everything is drawn by shaders and the rune font.
 Order: S5 first (ThreadField), then the splash (1, 2), then the login
 moment (3). Each lands with its own D-number.
 
+Step 3 shipped as D-103 (2026-12-08): about 3.6 s, centred on the
+black sun's place; reduced motion plays nothing, as every awakening
+(not the title-only fade suggested above).
+
 Steps 1 and 2 shipped as D-102 (2026-12-08). Changes from the plan:
 `bullets` takes a font file, not a family, because the build has no
 system fonts; the sigil gained curved shadow strings and a faint orbit;

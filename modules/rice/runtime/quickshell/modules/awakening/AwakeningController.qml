@@ -7,6 +7,10 @@ import "../../services/prefs"
 // Session awakening (D-053): the first shell start of a login plays a
 // full-screen fog-lift. A theme opts in with `widgets.awakening.settings`:
 //
+//   kind      "fog" (default) or "threads" (D-103: threads gather to a
+//             point, a rune ring writes itself, then everything bursts
+//             outward; its gather and write run before `hold`)
+//   ring      threads only: { glyphs; family; }, the runes of the ring
 //   title     line shown while the fog holds (required to opt in)
 //   subtitle  smaller line under it
 //   hold      ms the fog holds before lifting (0–3000, default 900)
@@ -30,6 +34,10 @@ Item {
     readonly property bool configured: typeof settings.title === "string" && settings.title.length > 0
     readonly property int hold: _ms(settings.hold, 900, 0, 3000)
     readonly property int lift: _ms(settings.lift, 2400, 300, 5000)
+    readonly property string kind: settings.kind === "threads" ? "threads" : "fog"
+    // What plays before `hold`: the words fading in, or the threads
+    // gathering and the ring writing itself.
+    readonly property int intro: kind === "threads" ? Motion.spellGather.duration + Motion.spellWrite.duration : Motion.awaken.duration
 
     // "pending" until prefs and manifest are read, then the outcome of
     // the session check: played | seen | unconfigured | reduced.
@@ -61,13 +69,16 @@ Item {
         if (ShellState.awakening !== null)
             return "played";
         Sound.play(settings.sound ?? "");
+        const ring = settings.ring;
         ShellState.awakening = {
+            kind: kind,
             title: settings.title,
             subtitle: typeof settings.subtitle === "string" ? settings.subtitle : "",
             hold: hold,
-            lift: lift
+            lift: lift,
+            ring: ring && typeof ring.glyphs === "string" && typeof ring.family === "string" ? ring : null
         };
-        done.interval = hold + lift + 400;
+        done.interval = intro + hold + lift + 400;
         done.restart();
         return "played";
     }
@@ -89,6 +100,7 @@ Item {
         function status(): string {
             return JSON.stringify({
                 configured: controller.configured,
+                kind: controller.kind,
                 active: ShellState.awakening !== null,
                 lastResult: controller.lastResult,
                 hold: controller.hold,

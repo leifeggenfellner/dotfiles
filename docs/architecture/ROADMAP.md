@@ -1646,3 +1646,22 @@ Concretized as D-102; steps 1–2 of S8b in
   with no theme specialisations, so Sunless's boot shows only after
   switching the configured theme or enabling `rice.specialisations`.
 - Next: S8b step 3, the login moment ("threads" awakening).
+
+## Phase 88 — Sunless S8b, login half: the Spell greets you ✅
+
+Concretized as D-103; step 3 of S8b in
+`docs/design/shadow-slave-sunless.md` (#96).
+
+- ✅ `widgets.awakening.settings.kind = "threads"` with a rune `ring`,
+  validated with negative cases.
+- ✅ `ThreadsAwakening`: threads gather, flare, runes write themselves,
+  the title, then a burst outward onto the desktop.
+- ✅ `ThreadField` gathering (`pull`, `gatherPoint`); `RuneRing`;
+  `Motion.spellGather` / `spellWrite`.
+- ✅ Sunless greets each login with "[Aspirant! Welcome to the Nightmare
+  Spell.]".
+- Verified: headless frame sequences for Sunless and LoTM (fog intact),
+  reduced motion skipping it; lint, manifest validation.
+- Not yet verified: a real login, and its cost on the live session.
+- Next: S6 identity (wallpapers, workspace icons, preview) or S7 (the
+  Spell speaks).

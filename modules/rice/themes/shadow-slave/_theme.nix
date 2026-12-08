@@ -217,6 +217,20 @@ in
       count = 36;
     };
 
+    # Entering the Spell, login half (S8b, D-103): threads gather into
+    # the black sun's place, it flares, the Elder Futhark writes itself
+    # around it, and everything bursts outward onto the Soul Sea.
+    awakening.settings = {
+      kind = "threads";
+      title = "[Aspirant! Welcome to the Nightmare Spell.]";
+      hold = 700;
+      lift = 1100;
+      ring = {
+        glyphs = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
+        family = "Noto Sans Runic";
+      };
+    };
+
     workspaces.settings.items = [
       (core 1 "Forgotten Shore")
       (core 2 "Dark City")

@@ -224,7 +224,8 @@ and exposes it exclusively through the `Theme` facade.
    the `awakening` id (read by `modules/awakening/AwakeningController`):
    `{ title; subtitle?; hold?; lift?; sound?; }` opts the theme into the
    once-per-login fog-lift (closed keys from D-085; its `backdrop` and
-   `climb` were removed by D-087). D-054 adds the `dailyAccent` id (read by
+   `climb` were removed by D-087); D-103 adds `kind` (`fog`, the default,
+   or `threads`) and, for `threads`, `ring = { glyphs; family; }`. D-054 adds the `dailyAccent` id (read by
    `rice-query`, `rice-terminal` and the fastfetch card; from D-079 only
    the terminal greeting follows it): `{ record; catalog; }`, where
    `record` is `extras.<ns>.<key>` and catalog entries may carry `accent`

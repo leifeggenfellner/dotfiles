@@ -409,6 +409,12 @@ let
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "zoom" ] lotm.integration.cursor.shapes.move lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "hotspot" ] [ 0.5 1.5 ] lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "svg" ] ../themes/lotm/assets/preview.png lotm))
+    # Threads awakening (D-103).
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "awakening" "settings" "kind" ] "smoke" sunless))
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "awakening" "settings" "ring" "glyphs" ] "" sunless))
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "awakening" "settings" "ring" "size" ] 3 sunless))
+    (evaluates "shadow-slave" (removeAtPath [ "widgets" "awakening" "settings" "ring" "family" ] sunless))
+    (evaluates "lotm" (setAtPath [ "widgets" "awakening" "settings" "ring" ] { glyphs = "x"; family = "Sans"; } lotm))
     # Rune bullets and an SVG boot menu (D-102).
     (evaluates "shadow-slave" (setAtPath [ "integration" "boot" "bullets" "glyphs" ] "" sunless))
     (evaluates "shadow-slave" (setAtPath [ "integration" "boot" "bullets" "font" ] ../themes/shadow-slave/assets/boot/black_sun.svg sunless))
