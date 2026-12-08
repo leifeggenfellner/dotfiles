@@ -475,6 +475,12 @@ Validate:
   keep the newest rune visible.
 - Reduced motion shows runes with no animation.
 
+S4 shipped as D-099 with two changes from this plan. The font is built
+by the rice Nix layer from any theme's `integration.fonts.glyphs`, not
+by a `pkgs/sunless-runes` package, because `_theme.nix` can't name a
+derivation. FontForge expands the strokes itself, so there is no
+Inkscape step.
+
 ### S5 — Popout threads: the Spell's weave behind the bar popouts
 
 This is the user's idea. Every bar popout (control centre, power, tray

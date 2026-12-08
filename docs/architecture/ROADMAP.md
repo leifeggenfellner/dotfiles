@@ -1590,3 +1590,22 @@ under #100).
   was removed (too busy), so LoTM keeps the hall alone and every first
   login after a boot draws it.
 
+## Phase 85 — Sunless S4: the Sunless Runes font ✅
+
+Concretized as D-099; S4 of `docs/design/shadow-slave-sunless.md` (#96).
+
+- ✅ `integration.fonts.glyphs`: a theme's single-glyph SVGs become a
+  Private Use Area font at rebuild, validated with negative cases;
+  `rice-fonts` installs every packaged theme's glyph fonts.
+- ✅ Sunless: the twenty runes as committed stroke SVGs, built into
+  "Sunless Runes" (U+E000..U+E013).
+- ✅ The Sunless lock draws runes as text with a blur-and-fade reveal;
+  a dot when the font is missing.
+- Verified: the font build's code-point check; a render of all twenty
+  against the SVGs; manifest validation, lint, theme-switch, boot and
+  query checks; Cyberpunk and LoTM manifests byte-identical; headless
+  lock frames with 1 (mid-reveal and settled), 12 and 40 runes, with and
+  without reduced motion; shitbox builds.
+- Not yet verified: the real lock after a rebuild with the font
+  installed.
+- Next: S5, popout threads.

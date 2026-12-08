@@ -2563,6 +2563,40 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 - Why: the paintings carry the theme's atmosphere now; the old layers
   and the plate fighting over the same screen looked wrong.
 
+
+### D-099 — Theme glyph fonts, built from SVG at rebuild
+
+- Date: 2026-12-08 · Status: active · Extends D-012, D-048, D-093 ·
+  Sunless S4 (#96)
+- A theme may list glyph fonts in `integration.fonts.glyphs`:
+  `[ { family = "<name>"; dir = ./assets/<dir>; } ]`. Each `.svg` in
+  `dir` becomes one glyph in the Private Use Area, in file-name order
+  from U+E000. The SVGs stay the source of truth (strokes, never
+  outlines); the build is `nix/_glyph-font.nix`.
+- The em is the SVG's viewBox: its height is 1000 units with the bottom
+  100 under the baseline, its width the advance. FontForge expands the
+  strokes with the SVG's own width, caps and joins (no Inkscape). Each
+  shape is imported and wound on its own before the merge, so a stroked
+  loop keeps its counter and a disc on a stroke stays a disc. The build
+  fails unless `fc-query` finds the family and every code point.
+- `rice-fonts` (NixOS) installs the glyph fonts of every packaged theme
+  when rice is enabled, so a live `rice-switch` finds them already
+  there, as it finds every theme's cursor (D-048).
+- Validation: `family` matches `[A-Za-z][A-Za-z0-9 ]*`; `dir` is an
+  existing path with 1..6400 SVGs. The manifest JSON keeps only the
+  family names; the directory is a build input, like `integration.boot`
+  and cursor shapes. The unused `integration.fonts.packages` key stays
+  as it was.
+- Sunless ships the twenty Spell runes as "Sunless Runes"
+  (`assets/runes/rune_01.svg`..`rune_20.svg`, U+E000..U+E013). The lock
+  draws them as text: each typed rune sharpens out of a blur as it fades
+  in (260 ms, a layer only while it moves) and keeps the flame-to-ash
+  cooling; reduced motion shows it at once. Without the font a rune is a
+  plain dot, never a missing-glyph box.
+- Why: the runes become ordinary text anywhere (lock, glances,
+  notifications, the terminal later), and a theme brings its own symbols
+  as data, without the runtime knowing about them.
+
 ---
 
 ## Legacy imports

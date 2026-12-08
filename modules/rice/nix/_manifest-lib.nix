@@ -597,9 +597,38 @@ let
           else fail "integration.tools must be a list drawn from [${lib.concatStringsSep " " known}], got ${builtins.toJSON v}"
         )
       ]
-      ++ lib.optionals (theme.integration ? fonts) [
-        (checkClosed "integration.fonts" [ "packages" ] theme.integration.fonts)
-      ]
+      ++ lib.optionals (theme.integration ? fonts) (
+        # Glyph fonts (D-099): a family built at rebuild from a directory
+        # of single-glyph SVGs, one Private Use Area code point per file.
+        let
+          fonts = theme.integration.fonts;
+          glyphFont = n: g:
+            let
+              at = "integration.fonts.glyphs.${toString n}";
+              svgs = lib.filter (lib.hasSuffix ".svg") (lib.attrNames (builtins.readDir g.dir));
+            in
+            if !(builtins.isAttrs g) then [ (fail "${at} must be an attrset") ]
+            else
+              [
+                (checkClosed at [ "family" "dir" ] g)
+                (if builtins.isString (g.family or null) && builtins.match "[A-Za-z][A-Za-z0-9 ]*" g.family != null then true
+                else fail "${at}.family must be a font family name matching [A-Za-z][A-Za-z0-9 ]*")
+              ]
+              ++ (
+                if !(g ? dir) || !(builtins.isPath g.dir) then [ (fail "${at}.dir must be a path") ]
+                else if !(builtins.pathExists g.dir) then [ (fail "${at}.dir does not exist: ${toString g.dir}") ]
+                else [
+                  (if svgs != [ ] && lib.length svgs <= 6400 then true
+                  else fail "${at}.dir must hold 1..6400 .svg files (the Private Use Area), has ${toString (lib.length svgs)}")
+                ]
+              );
+        in
+        [ (checkClosed "integration.fonts" [ "packages" "glyphs" ] fonts) ]
+        ++ lib.optionals (fonts ? glyphs) (
+          if builtins.isList fonts.glyphs then lib.concatLists (lib.imap0 glyphFont fonts.glyphs)
+          else [ (fail "integration.fonts.glyphs must be a list") ]
+        )
+      )
     );
 
   descriptorChecks =
@@ -852,7 +881,7 @@ let
         (if lib.elem (p.still or null) wallpaperNames then true
         else fail "${pat}.still must name one of the theme's wallpapers [${lib.concatStringsSep " " wallpaperNames}], got ${builtins.toJSON (p.still or null)}")
         (if builtins.isString (p.motion or null) && lib.hasSuffix ".png" (lib.toLower p.motion)
-          && builtins.pathExists (themeDir + "/assets/${p.motion}") then true
+        && builtins.pathExists (themeDir + "/assets/${p.motion}") then true
         else fail "${pat}.motion must be a .png under assets/, got ${builtins.toJSON (p.motion or null)}")
         (if isUv (p.light or null) then true
         else fail "${pat}.light must be [ x y ] in 0..1, got ${builtins.toJSON (p.light or null)}")
@@ -877,9 +906,11 @@ let
         (checkClosed at [ "kind" "plates" ] sc)
         (if builtins.isList (sc.plates or null) && sc.plates != [ ] then true
         else fail "${at}.plates must be a non-empty list")
-        (let stills = map (p: p.still or null) (sc.plates or [ ]); in
-        if lib.length (lib.unique stills) == lib.length stills then true
-        else fail "${at}.plates: each still may appear once")
+        (
+          let stills = map (p: p.still or null) (sc.plates or [ ]); in
+          if lib.length (lib.unique stills) == lib.length stills then true
+          else fail "${at}.plates: each still may appear once"
+        )
       ]
       ++ lib.concatLists (lib.imap0 (plateChecks "${at}.plates" names)
         (if builtins.isList (sc.plates or null) then sc.plates else [ ]))
@@ -1098,9 +1129,15 @@ let
   # it from _theme.nix, so its paths never land in the runtime manifest.
   # Cursor shapes are build inputs too (D-048); the manifest keeps the
   # name and size the live adapter applies.
+  # Glyph font sources likewise (D-099); the manifest keeps the families.
   integration = removeAttrs (theme.integration or { }) [ "boot" ]
     // lib.optionalAttrs (theme ? integration.cursor) {
     cursor = removeAttrs theme.integration.cursor [ "shapes" ];
+  }
+    // lib.optionalAttrs (theme ? integration.fonts.glyphs) {
+    fonts = theme.integration.fonts // {
+      glyphs = map (g: { inherit (g) family; }) theme.integration.fonts.glyphs;
+    };
   };
 
   manifest = removeAttrs theme [ "integration" ] // lib.optionalAttrs (integration != { }) { inherit integration; } // {

@@ -184,7 +184,12 @@ and exposes it exclusively through the `Theme` facade.
         # optional: progress nwse-resize nesw-resize crosshair not-allowed
       };
     };
-    fonts = { packages = [ ]; };
+    fonts = {
+      packages = [ ];
+      glyphs = [                  # optional (D-099): fonts built at rebuild from SVGs
+        { family = "<Family Name>"; dir = ./assets/<dir>; }  # one glyph per .svg, U+E000.. in file order
+      ];
+    };
     tools = [ "btop" "bat" "yazi" "cava" ];  # optional (D-051): token-derived tool themes at rebuild
     boot = {                      # optional (D-044); never copied into manifest JSON
       sigil = ./assets/<file>.svg;   # required: single-colour SVG, recoloured to accent.primary

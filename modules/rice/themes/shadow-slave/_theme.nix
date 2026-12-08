@@ -183,6 +183,15 @@ in
     };
   };
 
+  # Built at rebuild, not shipped in the manifest JSON.
+  integration = {
+    # The twenty Spell runes (S4, D-099), U+E000 to U+E013 in file
+    # order. The lock draws them as text; its Main.qml names the family.
+    fonts.glyphs = [
+      { family = "Sunless Runes"; dir = ./assets/runes; }
+    ];
+  };
+
   # Per-widget configuration (contracts/widget-contract.md tier 2).
   widgets = {
     workspaces.settings.items = [

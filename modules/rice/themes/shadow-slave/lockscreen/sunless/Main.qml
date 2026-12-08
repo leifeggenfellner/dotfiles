@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Shapes
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 
@@ -431,11 +431,13 @@ Rectangle {
     }
 
     // ── Runes ──
-    // The twenty Spell runes (docs/design/shadow-slave-sunless.md), on a
-    // 10 × 16 grid in a -1 -1 12 18 box; some carry a shadow core disc.
-    // S4 replaces these with the Sunless Runes font.
-    readonly property var runePaths: ["M5 1V15M5 5L8.5 2.5M5 5L1.5 2.5", "M2 1V15M2 3L8 7L2 11", "M5 1V15M1.5 6L8.5 10", "M2 15V1L8 5V15", "M5 1V15M5 9L9 13M5 9L1 13", "M1.5 4L5 1L8.5 4M5 1V15M2.5 15H7.5", "M2 1L8 15M8 1L2 15", "M5 1V15M5 6L8.5 9.5L5 13", "M2 1V15M8 1V15M2 8L8 5", "M5 1V8M5 8L1.5 15M5 8L8.5 15", "M5 1V15M2 4L8 7M2 10L8 13", "M1.5 1L5 5L8.5 1M5 5V15", "M5 1V15M5 1L9 5M5 15L1 11", "M2 1V12L5 15L8 12V1", "M5 1L8.5 5L5 9L1.5 5ZM5 9V15", "M8 1V15M8 4L2 1M8 10L2 7", "M5 1V15M2 6L5 8L8 6", "M2 1L5 4L8 1M2 15L5 12L8 15M5 4V12", "M8 1L2 5.5L8 10L2 15", "M2 4V15M8 1V12M2 4L8 1M2 15L8 12"]
-    readonly property var runeCores: [[5, 11], null, [5, 3], null, null, null, [5, 8], null, null, [5, 4], null, [5, 12], null, null, null, null, [5, 13], null, null, null]
+    // The twenty Spell runes are the Sunless Runes font (S4, D-099),
+    // U+E000 to U+E013, built from assets/runes/ and named in _theme.nix.
+    // Without the font (a broken install) each rune is a plain dot, never
+    // a missing-glyph box.
+    readonly property string runeFamily: "Sunless Runes"
+    readonly property bool runesInstalled: Qt.fontFamilies().indexOf(runeFamily) >= 0
+    readonly property int runeCount: 20
 
     property var runeModel: []
     property var heldRunes: []
@@ -450,9 +452,9 @@ Rectangle {
         let last = next.length > 0 ? next[next.length - 1] : -1;
         const added = n - next.length;
         for (let i = 0; i < added; i++) {
-            let r = Math.floor(Math.random() * 20);
+            let r = Math.floor(Math.random() * runeCount);
             if (r === last)
-                r = (r + 1 + Math.floor(Math.random() * 19)) % 20;
+                r = (r + 1 + Math.floor(Math.random() * (runeCount - 1))) % runeCount;
             next.push(r);
             last = r;
         }
@@ -487,7 +489,10 @@ Rectangle {
             }
         }
         opacity: reveal && !root.reduceMotion ? 0 : 1
-        Component.onCompleted: opacity = 1
+        Component.onCompleted: {
+            opacity = 1;
+            blur = 0;
+        }
         Behavior on opacity {
             enabled: !root.reduceMotion
             NumberAnimation {
@@ -501,37 +506,34 @@ Rectangle {
             onTriggered: rune.fresh = false
         }
 
-        Shape {
-            x: rune.k
-            y: rune.k
-            width: 10
-            height: 16
-            scale: rune.k
-            transformOrigin: Item.TopLeft
-            preferredRendererType: Shape.CurveRenderer
-
-            ShapePath {
-                strokeColor: rune.ink
-                strokeWidth: 1.35
-                fillColor: "transparent"
-                capStyle: ShapePath.SquareCap
-                joinStyle: ShapePath.MiterJoin
-                PathSvg {
-                    path: root.runePaths[rune.glyph]
-                }
+        // A typed rune surfaces from the water: it sharpens out of a blur
+        // as it fades in. The blur layer exists only while it moves.
+        property real blur: reveal && !root.reduceMotion ? 1 : 0
+        Behavior on blur {
+            enabled: !root.reduceMotion
+            NumberAnimation {
+                duration: 260
+                easing.type: Easing.OutCubic
             }
-            ShapePath {
-                readonly property var c: root.runeCores[rune.glyph]
-                strokeColor: "transparent"
-                fillColor: c ? rune.ink : "transparent"
-                PathAngleArc {
-                    centerX: parent.c ? parent.c[0] : 0
-                    centerY: parent.c ? parent.c[1] : 0
-                    radiusX: 1.1
-                    radiusY: 1.1
-                    startAngle: 0
-                    sweepAngle: 360
-                }
+        }
+
+        // The font's em is the 12 x 18 glyph cell, so a pixel size of h
+        // fills the rune exactly.
+        Text {
+            anchors.fill: parent
+            text: root.runesInstalled ? String.fromCharCode(0xE000 + rune.glyph) : "\u00b7"
+            color: rune.ink
+            font.family: root.runesInstalled ? root.runeFamily : root.displayFont
+            font.pixelSize: rune.h
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
+            layer.enabled: rune.blur > 0
+            layer.effect: MultiEffect {
+                blurEnabled: true
+                blurMax: 16
+                blur: rune.blur
+                autoPaddingEnabled: true
             }
         }
     }
