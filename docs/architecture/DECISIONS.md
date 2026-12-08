@@ -2617,6 +2617,44 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 - Why: the user's choice; a packaged Unicode font needs no build step
   and the runes become plain text anywhere.
 
+
+### D-101 — Popout backdrops: the Spell's threads behind bar popouts
+
+- Date: 2026-12-08 · Status: active · Extends D-021, D-063, D-070 ·
+  Sunless S5 (#96)
+- A theme may lay a backdrop under every bar popout with
+  `widgets.bar.settings.popoutBackdrop = { kind; tint?; reach?; veil?;
+  count?; }`, in either bar style. The plan put it under
+  `frame.popout`, but that key is a nine-sliced image and only the rail
+  style uses it. `kind` comes from a closed list (`[ "threads" ]`);
+  `tint` and `reach` are colour token refs (L-005); `veil` is 0.6–0.97
+  and `count` 8–48, validated with negative cases.
+- `Effects.threadBackdrop(raw)` resolves and clamps it (budget
+  `maxThreadMotes = 48`); `BarPopout` hands it the raw settings, so core
+  still never reads widget settings (as D-045). The popout mounts
+  `components/effects/ThreadField` inside the panel's border with a
+  `bg.elevated` veil over it, under the plate frame and content. It
+  fades with the panel and is never animated apart from it.
+- `ThreadField` is a Canvas: motes drift 4–12 px/s and wrap at the
+  edges; two motes under 110 px apart are joined by a 0.9 px thread
+  whose alpha falls with distance; under 130 px from the pointer a
+  0.7 px thread reaches it in `reach`. The pointer comes from a passive
+  `HoverHandler`, so buttons keep their hover. Threads are batched
+  into eight alpha steps, one stroke each, at 20 fps. It runs only while
+  the popout is open and `Motion.enabled`; otherwise one still frame,
+  which never follows the pointer.
+- Sunless sets `threads` with ash motes, the white flame reaching and
+  36 motes. Its veil is **90 %**, not the 78 % chosen on 2026-12-03:
+  the plan's AA check failed at 78 % (`fg.muted` 3.2:1 over a thread at
+  full strength) and the plan's rule was to raise the veil, not the
+  text colour. 90 % gives 4.5:1 in that worst case.
+- Cost, headless sway on shitbox (software rendering), control centre
+  open: about 8 % of one core for the field (about 3 % of it the
+  window redraw), nothing when closed. Batching took it from 13 %. A
+  shader version is the next step if it shows on the real session.
+- Why: the user's idea for Sunless, kept theme-blind so any theme can
+  opt in through data.
+
 ---
 
 ## Legacy imports

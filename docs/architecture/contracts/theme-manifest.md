@@ -230,7 +230,10 @@ and exposes it exclusively through the `Theme` facade.
    floating or rail frame, its nine-sliced pieces (`body`, `plaque`, and
    from D-070 `popout`, the hinged popout plate), its end caps, and from
    D-071 `inset` (room inside the rail's border) and `plaquePad` (room
-   inside each plaque); and
+   inside each plaque), and from D-101 `popoutBackdrop = { kind; tint?;
+   reach?; veil?; count?; }`, a backdrop under every bar popout in any
+   bar style (`kind` from `[ "threads" ]`, colour token refs, `veil`
+   0.6–0.97, `count` 8–48); and
    `widgets.clock.settings.layout` (`stacked` | `inline`). D-064 adds
    settings for `system`, `media`, `monitor-profile` and the opt-in
    `tray` hatch, and the icon names `wifi-0`…`wifi-3`, `battery-ink` and

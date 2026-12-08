@@ -75,6 +75,8 @@ input-transparent and unmapped when inactive.
 
 ## Budgets
 
+- Popout backdrop (D-101): at most 48 thread motes at 20 fps, drawn only
+  while a popout is open and motion is on; a veil of at least 60 %.
 - Startup: bar visible in < 1s.
 - Steady state: ~0% CPU when idle with ambient off; ambient effects must not keep
   the compositor permanently redrawing at full frame rate.

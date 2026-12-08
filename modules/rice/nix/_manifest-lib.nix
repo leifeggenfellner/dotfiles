@@ -488,7 +488,7 @@ let
           else fail "${at}.glow.${key} must be a colour token ref, got ${builtins.toJSON v}";
       in
       [
-        (checkClosed at [ "style" "frame" "caps" "glow" "inset" "plaquePad" ] s)
+        (checkClosed at [ "style" "frame" "caps" "glow" "inset" "plaquePad" "popoutBackdrop" ] s)
         (if !(s ? inset) || (builtins.isInt s.inset && s.inset >= 0 && s.inset <= 16) then true
         else fail "${at}.inset must be an int from 0 to 16")
         (if !(s ? plaquePad) || (builtins.isInt s.plaquePad && s.plaquePad >= 0 && s.plaquePad <= 24) then true
@@ -507,6 +507,29 @@ let
       ++ lib.optionals (s ? glow) (
         [ (checkClosed "${at}.glow" [ "rest" "hover" ] s.glow) ]
         ++ lib.mapAttrsToList ref s.glow
+      )
+      # Popout backdrop (D-101): a closed set of kinds, token-ref tints,
+      # the veil and mote count inside the runtime's budgets.
+      ++ lib.optionals (s ? popoutBackdrop) (
+        let
+          b = s.popoutBackdrop;
+          bat = "${at}.popoutBackdrop";
+          tintRef = key:
+            if !(b ? ${key}) || (builtins.isString b.${key} && builtins.match "(bg|fg|accent|state)[.][a-z0-9]+" b.${key} != null) then true
+            else fail "${bat}.${key} must be a colour token ref, got ${builtins.toJSON b.${key}}";
+        in
+        if !(builtins.isAttrs b) then [ (fail "${bat} must be an attrset") ]
+        else [
+          (checkClosed bat [ "kind" "tint" "reach" "veil" "count" ] b)
+          (if builtins.elem (b.kind or null) [ "threads" ] then true
+          else fail "${bat}.kind must be one of [threads], got ${builtins.toJSON (b.kind or null)}")
+          (tintRef "tint")
+          (tintRef "reach")
+          (if !(b ? veil) || ((builtins.isFloat b.veil || builtins.isInt b.veil) && b.veil >= 0.6 && b.veil <= 0.97) then true
+          else fail "${bat}.veil must be a number from 0.6 to 0.97")
+          (if !(b ? count) || (builtins.isInt b.count && b.count >= 8 && b.count <= 48) then true
+          else fail "${bat}.count must be an int from 8 to 48")
+        ]
       )
     )
     ++ map

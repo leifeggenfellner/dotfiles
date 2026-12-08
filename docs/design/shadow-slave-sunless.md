@@ -527,6 +527,13 @@ Validate:
   the pointer threads at full strength behind it. If it fails, raise
   the veil, not the text colour.
 
+S5 shipped as D-101 with three changes from this plan. The backdrop
+is `widgets.bar.settings.popoutBackdrop`, not part of `frame.popout`
+(a nine-slice image, rail style only). It runs at 20 fps with batched
+strokes, because the first version cost 13 % of a core. And the veil is
+90 %: at 78 % `fg.muted` fell to 3.2:1 over a full-strength thread, so
+the veil was raised as this plan said.
+
 ### S6 — Identity (epic Phase B)
 
 - Make the wallpaper stills original SVGs, rasterized by the build:

@@ -31,6 +31,8 @@ QtObject {
     // renders; it just renders within budget.
     readonly property int maxLayers: 4
     readonly property int maxParticles: 12
+    // A popout backdrop's motes (D-101): drawn only while it is open.
+    readonly property int maxThreadMotes: 48
 
     readonly property var presets: (Theme.effects ?? {}).presets ?? []
     readonly property var activePresets: presets.filter(p => ShellState.skyConditions.indexOf(p.when) !== -1)
@@ -128,6 +130,22 @@ QtObject {
                 gain *= g;
         }
         return gain;
+    }
+
+    // A bar popout's backdrop (D-101), from widgets.bar.settings.
+    // popoutBackdrop as the popout host reads it (core never reads
+    // widget settings). Null when absent or of an unknown kind; the
+    // veil never drops below 0.6, so text never sits on a bare field.
+    function threadBackdrop(raw) {
+        if (!raw || raw.kind !== "threads")
+            return null;
+        return {
+            kind: "threads",
+            tint: _colorRef(raw.tint ?? "fg.primary"),
+            reach: _colorRef(raw.reach ?? "accent.primary"),
+            veil: _clamp(raw.veil ?? 0.78, 0.6, 0.97),
+            count: Math.round(_clamp(raw.count ?? 36, 8, maxThreadMotes))
+        };
     }
 
     // Public token-ref resolver for effect data outside `layers`

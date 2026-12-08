@@ -409,6 +409,12 @@ let
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "zoom" ] lotm.integration.cursor.shapes.move lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "hotspot" ] [ 0.5 1.5 ] lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "svg" ] ../themes/lotm/assets/preview.png lotm))
+    # Popout backdrop (D-101).
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "bar" "settings" "popoutBackdrop" "kind" ] "sparks" sunless))
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "bar" "settings" "popoutBackdrop" "tint" ] "#ffffff" sunless))
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "bar" "settings" "popoutBackdrop" "veil" ] 0.3 sunless))
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "bar" "settings" "popoutBackdrop" "count" ] 200 sunless))
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "bar" "settings" "popoutBackdrop" "speed" ] 2 sunless))
   ];
 
   lotmManifest = (mkThemeManifest { themeName = "lotm"; themeDir = themeDirs.lotm; }).manifest;

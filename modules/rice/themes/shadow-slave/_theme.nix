@@ -185,6 +185,18 @@ in
 
   # Per-widget configuration (contracts/widget-contract.md tier 2).
   widgets = {
+    # The Spell's weave behind every bar popout (S5, D-101): ash motes
+    # and threads, reaching for the pointer in the white flame. The veil
+    # is 90 %, not the 78 % first chosen: at 78 % fg.muted fell to 3.2:1
+    # over a full-strength thread (AA needs 4.5:1).
+    bar.settings.popoutBackdrop = {
+      kind = "threads";
+      tint = "fg.primary";
+      reach = "accent.primary";
+      veil = 0.90;
+      count = 36;
+    };
+
     workspaces.settings.items = [
       (core 1 "Forgotten Shore")
       (core 2 "Dark City")

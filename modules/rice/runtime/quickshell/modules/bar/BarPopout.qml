@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import "../../core"
+import "../../components/effects"
 import "../../widgets"
 import "../../services/hypr"
 import "../../services/network"
@@ -24,6 +25,12 @@ import "../../services/monitor"
 // when the theme gives one, and swings down from its top edge on
 // Motion.hingeSwing, overshooting a little and settling flat on
 // Motion.hingeSettle. Under reduce-motion it only fades.
+//
+// A theme may lay a backdrop under every popout (D-101):
+// widgets.bar.settings.popoutBackdrop, resolved by Effects. The
+// threads field sits under an opaque veil inside the panel's border,
+// fades with the panel, and runs only while the popout is open and
+// motion is on; otherwise it is one still frame.
 
 PanelWindow {
     id: host
@@ -38,6 +45,7 @@ PanelWindow {
     readonly property var barSettings: Theme.widgetConfig("bar").settings ?? ({})
     readonly property bool hinged: barSettings.style === "rail"
     readonly property var plate: hinged ? (barSettings.frame?.popout ?? null) : null
+    readonly property var backdrop: Effects.threadBackdrop(barSettings.popoutBackdrop ?? null)
     // Degrees past flat the plate swings before it settles.
     readonly property real overshoot: 2
 
@@ -181,6 +189,33 @@ PanelWindow {
                 property: "hinge"
                 to: Motion.enabled ? -90 : 0
                 spec: Motion.panelClose
+            }
+
+            // Passive: buttons in the content keep their own hover.
+            HoverHandler {
+                id: panelHover
+            }
+
+            Loader {
+                active: host.backdrop !== null
+                anchors.fill: parent
+                anchors.margins: panel.border.width
+                sourceComponent: Item {
+                    ThreadField {
+                        anchors.fill: parent
+                        tint: host.backdrop.tint
+                        reach: host.backdrop.reach
+                        count: host.backdrop.count
+                        running: host.open && Motion.enabled
+                        pointer: mapFromItem(panel, panelHover.point.position.x, panelHover.point.position.y)
+                        pointerInside: panelHover.hovered
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        color: Theme.colors.bg.elevated
+                        opacity: host.backdrop.veil
+                    }
+                }
             }
 
             BorderImage {

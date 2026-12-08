@@ -1606,3 +1606,22 @@ Concretized as D-099, then D-100; S4 of
   40 runes, with and without reduced motion; shitbox builds.
 - Not yet verified: the real lock.
 - Next: S5, popout threads; the boot phase (S8) is now planned in detail.
+
+## Phase 86 — Sunless S5: the Spell's threads behind the popouts ✅
+
+Concretized as D-101; S5 of `docs/design/shadow-slave-sunless.md` (#96).
+
+- ✅ `widgets.bar.settings.popoutBackdrop` with validation and negative
+  cases; `Effects.threadBackdrop` clamps it.
+- ✅ `components/effects/ThreadField`: motes, threads, pointer reach,
+  batched strokes, 20 fps, a still frame under reduced motion.
+- ✅ `BarPopout` mounts it under a veil in every popout.
+- ✅ Sunless: ash threads, white-flame reach, 36 motes, a 90 % veil
+  (raised from 78 % by the AA check).
+- Verified: lint and manifest validation; the built shell under headless
+  sway with the control centre and power popouts open, frames apart in
+  time (moving) and under reduced motion (pixel-identical); pointer
+  reach with a scratch-faked pointer; contrast measured on frames; CPU
+  with the field running, frozen and with an empty paint.
+- Not yet verified: a real pointer and the cost on the live session.
+- Next: S8b's splash and login moment (they share ThreadField), or S6.
