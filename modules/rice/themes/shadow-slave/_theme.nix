@@ -129,14 +129,27 @@ in
 
     # One light: only the focused border carries the flame. Unfocused
     # borders sink into the shadow.
+    # Window chrome (S8, D-106): square frames of thin thread. The
+    # focused window is outlined in the white flame, which kindles as the
+    # border colour fades (Hyprland's border animation, D-106); the rest
+    # fade to a dark thread. Every window
+    # casts a soft black shadow into the Soul Sea.
     chrome = {
       border = {
-        active = [ "accent.primary" ];
-        inactive = [ "bg.surface1" ];
-        angle = 0;
-        width = 2;
+        active = [ "accent.primary" "fg.muted" ];
+        inactive = [ "bg.surface1" "bg.sunken" ];
+        angle = 135;
+        width = 1;
       };
       rounding = 0;
+      shadow = { color = "bg.sunken"; range = 22; power = 3; offset = [ 0 6 ]; };
+      groupbar = {
+        active = [ "accent.primary" ];
+        inactive = [ "bg.surface1" "bg.elevated" ];
+        text = "bg.sunken";
+        textInactive = "fg.muted";
+        font = "mono";
+      };
     };
 
     motion = {
@@ -156,12 +169,13 @@ in
         emphasis = "OutExpo";
       };
       intensity = "calm";
+      # Windows gather out of the dark and dissolve back into it (popin
+      # from 88 %); the border colour fades on focus (no borderFade).
       compositor = {
-        windowsIn = "popin 96%";
-        windowsOut = "popin 98%";
+        windowsIn = "popin 88%";
+        windowsOut = "popin 94%";
         workspaces = "fade";
         layers = "fade";
-        borderFade = "off";
       };
       # The runtime governor still pauses ambience on battery,
       # fullscreen and reduced motion (D-021).
@@ -206,6 +220,33 @@ in
   integration = {
     # Terminal tools themed from these tokens (D-051), S7.
     tools = [ "btop" "bat" "yazi" "cava" ];
+
+    # Cursor (D-048), S8: ash shapes outlined in black, a white-flame
+    # point at every hotspot (assets/cursor/src/cursors.py writes them).
+    cursor = {
+      name = "sunless-flame";
+      size = 24;
+      shapes =
+        let
+          tip = [ 0.0938 0.0938 ];
+          mid = [ 0.5 0.5 ];
+          shape = name: hotspot: { svg = ./assets/cursor + "/${name}.svg"; inherit hotspot; };
+        in
+        {
+          default = shape "default" tip;
+          pointer = shape "pointer" tip;
+          progress = shape "progress" tip;
+          text = shape "text" mid;
+          wait = shape "wait" mid;
+          ns-resize = shape "ns-resize" mid;
+          ew-resize = shape "ew-resize" mid;
+          nwse-resize = shape "nwse-resize" mid;
+          nesw-resize = shape "nesw-resize" mid;
+          move = shape "move" mid;
+          crosshair = shape "crosshair" mid;
+          not-allowed = shape "not-allowed" mid;
+        };
+    };
 
     # Entering the Spell, boot half (S8b, D-102): the Limine menu over the
     # Soul Sea, then the black sun with its seven cores while the

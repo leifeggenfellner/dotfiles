@@ -671,6 +671,11 @@ Validate:
 - Headless frames of the login moment at each step, with and without
   reduced motion; GPU cost during it on shitbox.
 
+S8 shipped as D-106 (2026-12-08): data through the existing chrome and
+compositor tokens, plus the `sunless-flame` cursor from
+`assets/cursor/src/cursors.py`. The focus fade is on for Sunless (no
+`borderFade`); boot was done in S8b.
+
 ### S9 — Sound and apps (epic Phases E, F)
 
 - **Sound:** a sparse cue set (a Spell chime, a shadow step), muted by

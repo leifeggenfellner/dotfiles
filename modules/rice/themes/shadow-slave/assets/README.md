@@ -10,6 +10,10 @@ Role directories, per the theme-manifest contract.
   live scene plays only over it (D-104). `crimson_spire.svg` (S6) is
   written by `src/stills.py` (seeded; rerun it after an edit, never
   hand-edit the SVG).
+- `cursor/`: the cursor shapes (S8, D-106), written by
+  `src/cursors.py`; rerun it after an edit, never hand-edit the SVGs.
+  Ash outlined in black, a white-flame point at every hotspot.
+- `boot/`: the boot splash sigil and fonts (D-102), see its README.
 - `art/`: kept images not used by the theme yet (credits in
   `art/CREDITS.md`). The Chained Isles island waits for a feature.
 

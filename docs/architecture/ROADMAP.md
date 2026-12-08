@@ -1701,3 +1701,16 @@ Concretized as D-105; S7 of `docs/design/shadow-slave-sunless.md` (#96).
 - Follow-up: neutral fallback titles in `DashboardGrid` (LoTM copy
   shows on Cyberpunk).
 - Next: S8, chrome and motion (window borders, cursor; boot is done).
+
+## Phase 91 — Sunless S8: chrome and the cursor ✅
+
+Concretized as D-106; S8 of `docs/design/shadow-slave-sunless.md` (#96).
+
+- ✅ Thread borders, the flame on focus with a colour fade, window
+  shadows, group bar, popin window motion.
+- ✅ The `sunless-flame` cursor, all twelve shapes from a generator.
+- ✅ Boot was done in S8b (D-102, D-103).
+- Verified: validation, the cursor build, shape renders, the adapter's
+  Hyprland calls with a logging `hyprctl`.
+- Not yet verified: a live Hyprland session on Sunless.
+- Next: S9, sound and apps.
