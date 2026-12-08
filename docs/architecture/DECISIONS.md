@@ -2566,8 +2566,8 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 
 ### D-099 — Theme glyph fonts, built from SVG at rebuild
 
-- Date: 2026-12-08 · Status: active · Extends D-012, D-048, D-093 ·
-  Sunless S4 (#96)
+- Date: 2026-12-08 · Status: superseded by D-100 (removed) · Extends
+  D-012, D-048, D-093 · Sunless S4 (#96)
 - A theme may list glyph fonts in `integration.fonts.glyphs`:
   `[ { family = "<name>"; dir = ./assets/<dir>; } ]`. Each `.svg` in
   `dir` becomes one glyph in the Private Use Area, in file-name order
@@ -2596,6 +2596,26 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 - Why: the runes become ordinary text anywhere (lock, glances,
   notifications, the terminal later), and a theme brings its own symbols
   as data, without the runtime knowing about them.
+
+
+### D-100 — The Spell writes in Elder Futhark; glyph fonts removed
+
+- Date: 2026-12-08 · Status: active · Supersedes D-099 · Sunless S4 (#96)
+- The user chose Elder Futhark over the twenty original runes, to match
+  the Spell as the series shows it. The Sunless lock draws the 24
+  letters (U+16A0..U+16DF, `futhark` in its Main.qml) in Noto Sans
+  Runic, which `programs/fonts.nix` already installs through
+  `noto-fonts` and `google-fonts`, as the theme's other families are.
+  Typed runes keep D-099's reveal (blur and fade, flame to ash, instant
+  under reduced motion) and the dot fallback when the font is missing.
+- Futhark is proportional and stands 0.714 em on the baseline, so each
+  rune is as wide as its letter and sized to 8/9 of the row.
+- With nothing left to build, `integration.fonts.glyphs`, `_glyph-font.nix`,
+  `rice-fonts` and `assets/runes/` are removed; the manifest contract is
+  as it was before D-099. Revive them from history (b3e8117b) if a theme
+  needs symbols no packaged font has.
+- Why: the user's choice; a packaged Unicode font needs no build step
+  and the runes become plain text anywhere.
 
 ---
 

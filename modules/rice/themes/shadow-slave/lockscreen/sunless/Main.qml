@@ -431,13 +431,14 @@ Rectangle {
     }
 
     // ── Runes ──
-    // The twenty Spell runes are the Sunless Runes font (S4, D-099),
-    // U+E000 to U+E013, built from assets/runes/ and named in _theme.nix.
-    // Without the font (a broken install) each rune is a plain dot, never
-    // a missing-glyph box.
-    readonly property string runeFamily: "Sunless Runes"
+    // The Spell writes in Elder Futhark (D-100): the 24 letters in Noto
+    // Sans Runic, which programs/fonts.nix installs. Without the font
+    // (a broken install) each rune is a plain dot, never a missing-glyph
+    // box.
+    readonly property string runeFamily: "Noto Sans Runic"
     readonly property bool runesInstalled: Qt.fontFamilies().indexOf(runeFamily) >= 0
-    readonly property int runeCount: 20
+    readonly property var futhark: [0x16A0, 0x16A2, 0x16A6, 0x16A8, 0x16B1, 0x16B2, 0x16B7, 0x16B9, 0x16BA, 0x16BE, 0x16C1, 0x16C3, 0x16C7, 0x16C8, 0x16C9, 0x16CA, 0x16CF, 0x16D2, 0x16D6, 0x16D7, 0x16DA, 0x16DC, 0x16DE, 0x16DF]
+    readonly property int runeCount: futhark.length
 
     property var runeModel: []
     property var heldRunes: []
@@ -475,9 +476,11 @@ Rectangle {
         property color tint: root.fg
         // Typed runes fade in; held ones (already on screen) do not.
         property bool reveal: true
-        readonly property real k: h / 18
+        // Noto Sans Runic's letters stand 0.714 em on the baseline under a
+        // 1.069 em ascent; size them to 8/9 of the row and centre them.
+        readonly property real px: h * 0.89 / 0.714
 
-        width: 12 * k
+        width: glyphText.implicitWidth
         height: h
 
         // A new rune is cut in the flame, then cools to the ash.
@@ -517,16 +520,13 @@ Rectangle {
             }
         }
 
-        // The font's em is the 12 x 18 glyph cell, so a pixel size of h
-        // fills the rune exactly.
         Text {
-            anchors.fill: parent
-            text: root.runesInstalled ? String.fromCharCode(0xE000 + rune.glyph) : "\u00b7"
+            id: glyphText
+            y: rune.h / 2 - (1.069 - 0.357) * rune.px
+            text: root.runesInstalled ? String.fromCharCode(root.futhark[rune.glyph]) : "\u00b7"
             color: rune.ink
             font.family: root.runesInstalled ? root.runeFamily : root.displayFont
-            font.pixelSize: rune.h
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
+            font.pixelSize: rune.px
             renderType: Text.QtRendering
             layer.enabled: rune.blur > 0
             layer.effect: MultiEffect {

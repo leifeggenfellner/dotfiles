@@ -857,10 +857,11 @@ in
 
   # Rebuild-time surfaces (D-012), for the configured theme.
   integration = {
-    # Boot splash (D-044): the Fool sigil rises through the gray fog. The
-    # label sits above systemd's real passphrase prompt, never in place of it.
+    # Boot splash (D-044): Sefirah Castle's emblem rises through the gray
+    # fog (traced from the emblem, see assets/boot/README.md). The label
+    # sits above systemd's real passphrase prompt, never in place of it.
     boot = {
-      sigil = ./assets/pathways/fool.svg;
+      sigil = ./assets/boot/sefirah_castle.svg;
       promptLabel = "The Threshold asks";
       font = ./lockscreen/lotm/font/Cinzel-Bold.ttf;
       # Boot menu (D-092): the Fool's chair above the gray fog, dimmed

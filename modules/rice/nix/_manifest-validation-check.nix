@@ -409,12 +409,6 @@ let
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "zoom" ] lotm.integration.cursor.shapes.move lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "hotspot" ] [ 0.5 1.5 ] lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "svg" ] ../themes/lotm/assets/preview.png lotm))
-    # Glyph fonts (D-099).
-    (evaluates "shadow-slave" (setAtPath [ "integration" "fonts" "glyphs" ] { family = "Sunless Runes"; dir = ../themes/shadow-slave/assets/runes; } sunless))
-    (evaluates "shadow-slave" (setAtPath [ "integration" "fonts" "glyphs" ] [{ family = "Sunless-Runes"; dir = ../themes/shadow-slave/assets/runes; }] sunless))
-    (evaluates "shadow-slave" (setAtPath [ "integration" "fonts" "glyphs" ] [{ family = "Sunless Runes"; dir = "assets/runes"; }] sunless))
-    (evaluates "shadow-slave" (setAtPath [ "integration" "fonts" "glyphs" ] [{ family = "Sunless Runes"; dir = ../themes/shadow-slave/lockscreen/sunless; }] sunless))
-    (evaluates "shadow-slave" (setAtPath [ "integration" "fonts" "glyphs" ] [{ family = "Sunless Runes"; dir = ../themes/shadow-slave/assets/runes; base = 57344; }] sunless))
   ];
 
   lotmManifest = (mkThemeManifest { themeName = "lotm"; themeDir = themeDirs.lotm; }).manifest;
@@ -434,9 +428,6 @@ assert lib.all (result: !result) invalidResults;
 # Cursor shapes are build inputs; the runtime manifest keeps name + size.
 assert lotmManifest.integration.cursor == { name = "lotm-quill"; size = 24; };
 assert !(cyberpunk ? integration.cursor);
-# Glyph font sources are build inputs; the runtime manifest keeps families.
-assert (mkThemeManifest { themeName = "shadow-slave"; themeDir = themeDirs.shadow-slave; }).manifest.integration.fonts
-  == { glyphs = [{ family = "Sunless Runes"; }]; };
 pkgs.runCommand "rice-manifest-validation" { } ''
   touch $out
 ''

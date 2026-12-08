@@ -179,6 +179,11 @@ The layout is centred on the scene:
 
 ### Spell runes
 
+**Superseded (D-100, 2026-12-08):** the user chose Elder Futhark, the
+24 letters in Noto Sans Runic, to match the Spell as the series shows
+it. The original set below shipped briefly as a font (D-099) and is kept
+here for the record.
+
 There are twenty original glyphs: straight strokes, square caps, mitred
 joins, on a 10 × 16 grid with a 1.35-unit stroke. Some carry a filled
 "shadow core" disc (r = 1.1), which is the set's signature. The source
@@ -475,11 +480,10 @@ Validate:
   keep the newest rune visible.
 - Reduced motion shows runes with no animation.
 
-S4 shipped as D-099 with two changes from this plan. The font is built
-by the rice Nix layer from any theme's `integration.fonts.glyphs`, not
-by a `pkgs/sunless-runes` package, because `_theme.nix` can't name a
-derivation. FontForge expands the strokes itself, so there is no
-Inkscape step.
+S4 shipped as D-099 (the original runes built into a font from SVG at
+rebuild), then the user chose Elder Futhark and D-100 replaced it: the
+lock writes the 24 letters in Noto Sans Runic, which is already
+installed, so there is nothing to build.
 
 ### S5 — Popout threads: the Spell's weave behind the bar popouts
 
@@ -562,9 +566,78 @@ Validate:
   focus fade with `borderFade` on.
 - **Cursor** via `_cursor-theme.nix`: an ash arrow with a white-flame
   hotspot.
-- **Boot:** Plymouth via `_plymouth-theme.nix`, the black sun with the
-  ring drawn as progress. The Limine boot menu follows the tokens
-  (D-092).
+- **Boot:** see "S8b — Entering the Spell" below.
+
+### S8b — Entering the Spell: boot menu, splash and login
+
+Planned 2026-12-08 with the user. One sequence from power-on to the
+desktop: the boot menu, the passphrase on the black sun, then the Spell
+greeting you at login. The lessons from LoTM's boot shape it:
+Plymouth draws in software on every output, so a full-screen moving
+image lagged badly (D-086), and after living with the climb the user
+dropped it (D-087). So the splash moves only small sprites, and the one
+big moment plays on the GPU after login, short and once per login.
+
+The user's reference images 9 ("Aspirant! Welcome to the Nightmare
+Spell.", a ring of runes in a web of threads) and 10 (threads meeting
+at one bright point) are inspiration only. Nothing from them ships;
+everything is drawn by shaders and the rune font.
+
+1. **Boot menu (Limine, D-092).** `integration.boot.menu` with the Soul
+   Sea as the dimmed wallpaper and branding "The Nightmare Spell". The
+   menu takes a JPEG/PNG path and the Soul Sea is an SVG rendered at
+   build, so either let `menu.wallpaper` take an `.svg` that the build
+   rasterizes (a small D-092 amendment) or commit a PNG render. Prefer
+   the amendment: one source.
+2. **Passphrase splash (Plymouth, D-044).**
+   - `sigil`: a new `assets/boot/black_sun.svg`, the black sun with its
+     thin ash corona, recoloured to the white flame like any sigil.
+   - The ink ring stays (it frames every theme's sigil), drawn full
+     (D-077).
+   - `promptLabel = "[Speak your True Name.]"`, the lock's words.
+   - **Runes for bullets.** Each typed character shows a random Elder
+     Futhark rune instead of a dot, never the same twice in a row, as on
+     the lock. Contract: `integration.boot.bullets = { family; glyphs; }`
+     (a font family the build finds through fontconfig over the
+     system's font packages, since `_theme.nix` can't name a package,
+     and a string of glyphs). The build
+     renders one PNG per glyph in the accent; the script picks with
+     `Math.Random`. Themes without it keep the dot. Small sprites only,
+     so it stays smooth in software.
+   - Shutdown and reboot show no splash (D-086).
+3. **Entering the Spell (login, D-053).** The session awakening gains a
+   `kind`: `"fog"` (today's, the default) or `"threads"`. Sunless sets
+   `threads` with `title = "[Aspirant! Welcome to the Nightmare Spell.]"`.
+   - 0–0.8 s: on black, fine threads drift in from the edges and pull
+     toward one bright point at the black sun's place.
+   - 0.8–1.6 s: the point flares in the white flame, and the 24 runes
+     write themselves around it in a ring while the threads tie into
+     it. The title fades in under the ring in the Spell's voice
+     (display font, italic).
+   - 1.6–2.6 s: the ring and threads part outward and thin, and the
+     live Soul Sea and desktop show through.
+   - About 2.6 s in all (within D-053's hold and lift bounds), once per
+     login, on every screen, never taking input or focus, as D-053.
+     Reduced motion: the title fades in and out over the veil, no
+     threads.
+   - Runtime: a `ThreadsAwakening` effect in `components/effects/`,
+     sharing `ThreadField` from S5 (so this lands after S5), the ring as
+     text in the rune font. Theme-blind: tints are token refs, glyphs a
+     setting, the title copy theme data.
+   - Optional later: a Spell chime under it from S9's cue set, muted by
+     default (D-024).
+
+Order: S5 first (ThreadField), then the splash (1, 2), then the login
+moment (3). Each lands with its own D-number.
+
+Validate:
+- `rice-boot` builds the Sunless splash; a render of the bullet runes
+  and sigil; `plymouthd --debug` with `plymouth --show-splash` and
+  `ask-for-password` in a VM or on a spare TTY to watch the runes.
+- A real boot on shitbox (LUKS): passphrase, a wrong passphrase, then
+  the login moment.
+- Headless frames of the login moment at each step, with and without
+  reduced motion; GPU cost during it on shitbox.
 
 ### S9 — Sound and apps (epic Phases E, F)
 
