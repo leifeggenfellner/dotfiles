@@ -200,6 +200,16 @@ in
     # root is set by mkThemeManifest. The Sunless lock (D-095): the Soul
     # Sea with the clock in the sun and the passphrase as runes.
     lockscreenVariant = "sunless";
+    # A sparse cue set (S9, D-107), muted by default like every theme's
+    # sound (D-024). Recipes in assets/sounds/src.
+    sounds = {
+      notification = "sounds/spell-chime.wav";
+      notification-critical = "sounds/spell-warning.wav";
+      spell = "sounds/spell-chime.wav";
+      workspace = "sounds/shadow-step.wav";
+      lock = "sounds/lock.wav";
+      unlock = "sounds/unlock.wav";
+    };
     # The live Soul Sea (D-094): the runtime's soul-sea scene over the
     # still soul_sea.svg, which shows whenever the scene can't run.
     # Ash corona and idle cores, the white flame for the lit core,
@@ -218,8 +228,9 @@ in
 
   # Rebuild-time surfaces (D-012), for the configured theme.
   integration = {
-    # Terminal tools themed from these tokens (D-051), S7.
-    tools = [ "btop" "bat" "yazi" "cava" ];
+    # Terminal tools (D-051, S7) and apps (D-059, S9) themed from these
+    # tokens.
+    tools = [ "btop" "bat" "yazi" "cava" "vscode" "spotify" "discord" "zen" ];
 
     # Cursor (D-048), S8: ash shapes outlined in black, a white-flame
     # point at every hotspot (assets/cursor/src/cursors.py writes them).
@@ -357,6 +368,7 @@ in
     awakening.settings = {
       kind = "threads";
       title = "[Aspirant! Welcome to the Nightmare Spell.]";
+      sound = "spell";
       hold = 700;
       lift = 1100;
       ring = {

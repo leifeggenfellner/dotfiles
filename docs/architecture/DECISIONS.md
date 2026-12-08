@@ -2852,6 +2852,38 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
   24`). Not seen in a live Hyprland yet.
 - Why: S8 of the Sunless plan.
 
+
+### D-107 — Sunless sound and apps
+
+- Date: 2026-12-08 · Status: active · Extends D-024, D-053, D-057,
+  D-059 · Sunless S9 (#96)
+- A sparse cue set, muted by default like every theme's sound (D-024),
+  each rendered from a committed sox recipe in `assets/sounds/src`
+  (its own `lib.sh`, the same RMS target as the other themes' sets so a
+  switch keeps the loudness; nothing is imported from another theme):
+  - `spell-chime.wav`, the Spell's voice: a glassy chime, two partials
+    a fifth and an octave over E6, a long thin tail. Mapped to
+    `notification` and to `spell`, which the threads awakening (D-103)
+    now plays as the greeting starts.
+  - `spell-warning.wav`: two low tones a minor second apart, beating;
+    `notification-critical`.
+  - `shadow-step.wav`: a soft dark swish 12 dB under the rest, for the
+    frequent `workspace` cue.
+  - `lock.wav`: a low swell sinking under dark water; `unlock.wav`: a
+    short rising glassy figure (its notes overlap, so no click).
+  Cues Sunless leaves unmapped stay silent.
+- Apps: `integration.tools` adds `vscode`, `spotify`, `discord` and
+  `zen`, so the generators (D-059, D-060) build Sunless's VS Code
+  theme, Spicetify colours, Vesktop CSS and Zen chrome from its tokens.
+  Known: the shared Spotify mapping sets `button-active` to
+  `state.warn`, so a pressed button flashes Sunless's muted gold; it is
+  shared with the other themes, so it stays for now.
+- Verified: levels and spectrograms of every cue; manifest validation
+  and the tools check; the generated Spotify and Discord colours; the
+  built shell headless with a logging `rice-sound-play` and sound
+  unmuted (the awakening's chime, a notification, a critical one).
+- Why: the last phase of the Sunless plan.
+
 ---
 
 ## Legacy imports

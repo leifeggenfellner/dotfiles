@@ -683,6 +683,10 @@ compositor tokens, plus the `sunless-flame` cursor from
 - **Apps:** VS Code, Spotify, Discord and Zen themes generated from the
   manifest through the existing generators (#84, #85).
 
+S9 shipped as D-107 (2026-12-08): five cues from sox recipes, muted by
+default, the chime also under the login greeting; VS Code, Spotify,
+Discord and Zen from the existing generators. With S9 the plan is done.
+
 ## Risks
 
 | Risk | Mitigation |

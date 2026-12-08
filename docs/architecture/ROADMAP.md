@@ -1714,3 +1714,17 @@ Concretized as D-106; S8 of `docs/design/shadow-slave-sunless.md` (#96).
   Hyprland calls with a logging `hyprctl`.
 - Not yet verified: a live Hyprland session on Sunless.
 - Next: S9, sound and apps.
+
+## Phase 92 — Sunless S9: sound and apps ✅
+
+Concretized as D-107; S9 of `docs/design/shadow-slave-sunless.md` (#96).
+
+- ✅ Five cues from sox recipes (Spell chime, warning, shadow step,
+  lock, unlock), muted by default; the greeting plays the chime.
+- ✅ VS Code, Spotify, Discord and Zen themed from the tokens.
+- Verified: cue levels and spectrograms, tools check, the built shell
+  playing cues through a logging player.
+- The Sunless plan (S0–S9) is complete. Open: live checks on a real
+  session (lock, boot, chrome, terminal), and the follow-ups named in
+  D-105 (dashboard fallback titles) and D-107 (Spotify's pressed
+  button).

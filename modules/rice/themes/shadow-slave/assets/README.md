@@ -13,6 +13,9 @@ Role directories, per the theme-manifest contract.
 - `cursor/`: the cursor shapes (S8, D-106), written by
   `src/cursors.py`; rerun it after an edit, never hand-edit the SVGs.
   Ash outlined in black, a white-flame point at every hotspot.
+- `sounds/`: the cue set (S9, D-107), rendered from the sox recipes
+  in `sounds/src` (`nix shell nixpkgs#sox -c ./render-all.sh`). Commit
+  the recipe and the result together.
 - `boot/`: the boot splash sigil and fonts (D-102), see its README.
 - `art/`: kept images not used by the theme yet (credits in
   `art/CREDITS.md`). The Chained Isles island waits for a feature.
