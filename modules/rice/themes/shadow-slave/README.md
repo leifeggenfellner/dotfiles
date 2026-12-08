@@ -28,6 +28,7 @@ What it stresses against the other two themes:
 - next: a runtime-owned live wallpaper scene (S2) and a third lock
   variant (S3)
 
-As of S1 it is tokens, a still wallpaper and seven workspace cores
-(placeholder names). Fonts come from `google-fonts`
+It has tokens, four stills (the Soul Sea live, D-094/D-104), seven
+workspace cores named for regions, its lock, popout threads, boot splash
+and login greeting. Fonts come from `google-fonts`
 (`modules/programs/fonts.nix`).

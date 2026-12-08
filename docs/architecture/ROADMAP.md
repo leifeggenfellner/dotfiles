@@ -1665,3 +1665,20 @@ Concretized as D-103; step 3 of S8b in
 - Not yet verified: a real login, and its cost on the live session.
 - Next: S6 identity (wallpapers, workspace icons, preview) or S7 (the
   Spell speaks).
+
+## Phase 89 — Sunless S6: identity ✅
+
+Concretized as D-104; S6 of `docs/design/shadow-slave-sunless.md` (#96).
+
+- ✅ Forgotten Shore, Dark City and Crimson Spire as original SVG stills
+  from a seeded generator (`assets/wallpapers/src/stills.py`).
+- ✅ `wallpaperScene.stills`: the Soul Sea scene plays only over its own
+  still; the lock takes the scene's still; the first login after a boot
+  opens on the Soul Sea.
+- ✅ `preview.png` from the live shell.
+- ✅ Workspace icons stay the cores and the region names stay (the
+  user's choice).
+- Verified: manifest validation with negative cases; the built shell
+  headless over the Dark City (scene held back) and the Soul Sea
+  (running); lock still lookup; Cyberpunk and LoTM manifests identical.
+- Next: S7, the Spell speaks.

@@ -2769,6 +2769,9 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 - Verified: manifest validation (negative cases), the lock's still
   lookup for Sunless and LoTM, the built shell headless with the Dark
   City (scene `allowed: false`) and the Soul Sea (running).
+- Workspace icons stay the plain cores and the seven region names stay
+  as they are: the user's choice after mockups of runes in rings and
+  runes alone at 14 px.
 - Why: S6's identity, and the picker's stills must be visible.
 
 ---

@@ -36,9 +36,9 @@ let
   # "#rrggbb" → "rrggbb" for the legacy palette key space.
   strip = c: builtins.substring 1 6 c;
 
-  # Seven workspaces, one per Shadow Core. Placeholder names until the
-  # user checks them against the novel (before S6). Every core is the
-  # same disc, an SVG rather than a glyph so it sits on whole pixels in
+  # Seven workspaces, one per Shadow Core, named for regions of the
+  # Dream Realm (the user kept them in S6, and kept plain cores over
+  # rune icons). Every core is the same disc, an SVG rather than a glyph so it sits on whole pixels in
   # the slot (26 − 14) / 2; the runtime dims idle cores by opacity.
   core = id: label: { inherit id label; icon = "icons/core.svg"; };
 in
