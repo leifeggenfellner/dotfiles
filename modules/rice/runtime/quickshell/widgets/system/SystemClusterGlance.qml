@@ -29,6 +29,9 @@ Item {
     readonly property real lowBattery: settings.lowBattery ?? 0.2
     readonly property real criticalBattery: settings.criticalBattery ?? 0
     readonly property var gauge: settings.batteryGauge ?? ({})
+    // Diegetic labels (D-105) beside the real network icon and battery
+    // value, never instead of them: { network?; battery?; }.
+    readonly property var labels: settings.labels ?? ({})
     readonly property bool low: power !== null && !power.charging && power.batteryPercent <= lowBattery
     readonly property bool critical: power !== null && power.available && !power.charging && power.batteryPercent <= criticalBattery
 
@@ -48,6 +51,11 @@ Item {
         id: row
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.metrics.space.md
+
+        GlanceLabel {
+            visible: root.net !== null && text.length > 0
+            text: root.labels.network ?? ""
+        }
 
         Icon {
             visible: root.net !== null
@@ -93,6 +101,11 @@ Item {
                 }
             }
 
+            GlanceLabel {
+                visible: text.length > 0
+                text: root.labels.battery ?? ""
+            }
+
             GaugeIcon {
                 visible: Theme.hasIcon("battery-ink")
                 anchors.verticalCenter: parent.verticalCenter
@@ -123,5 +136,13 @@ Item {
                 font.pointSize: Theme.typography.sizes.small
             }
         }
+    }
+
+    component GlanceLabel: Text {
+        anchors.verticalCenter: parent.verticalCenter
+        color: Theme.colors.fg.subtle
+        font.family: Theme.typography.families.mono
+        font.pointSize: Theme.typography.sizes.small
+        font.letterSpacing: Theme.typography.sizes.small * 0.12
     }
 }

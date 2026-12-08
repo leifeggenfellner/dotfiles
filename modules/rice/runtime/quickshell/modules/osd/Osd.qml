@@ -21,6 +21,11 @@ PanelWindow {
     readonly property real value: brightness ? (BrightnessState.pending && BrightnessState.requestedValueKnown ? BrightnessState.requestedValue : BrightnessState.value) : AudioState.volume
     readonly property string iconName: brightness ? "brightness" : (AudioState.muted ? "volume-muted" : "volume")
     readonly property string label: available ? Math.round(value * 100) + "%" : "n/a"
+    // A theme's level names (D-105), lowest first: the level's name sits
+    // beside the real percentage, never instead of it.
+    readonly property var levels: (Theme.widgetConfig("osd").settings ?? ({})).levels ?? []
+    readonly property string levelName: available && levels.length > 0
+        ? levels[Math.min(levels.length - 1, Math.floor(Math.max(0, value) * levels.length))] : ""
 
     // Stay mapped through the fade-out so hiding is smooth.
     visible: open || pill.opacity > 0.01
@@ -34,7 +39,7 @@ PanelWindow {
     anchors.bottom: true
     margins.bottom: 64
 
-    implicitWidth: 280
+    implicitWidth: levelName.length > 0 ? 360 : 280
     implicitHeight: 48
     color: "transparent"
 
@@ -99,6 +104,16 @@ PanelWindow {
                         MotionAnim {}
                     }
                 }
+            }
+
+            Text {
+                visible: osd.levelName.length > 0
+                anchors.verticalCenter: parent.verticalCenter
+                text: osd.levelName
+                color: Theme.colors.fg.primary
+                font.family: Theme.typography.families.display
+                font.italic: true
+                font.pointSize: Theme.typography.sizes.body
             }
 
             Text {

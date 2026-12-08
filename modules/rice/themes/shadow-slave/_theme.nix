@@ -41,6 +41,19 @@ let
   # rune icons). Every core is the same disc, an SVG rather than a glyph so it sits on whole pixels in
   # the slot (26 − 14) / 2; the runtime dims idle cores by opacity.
   core = id: label: { inherit id label; icon = "icons/core.svg"; };
+
+  # The Spell's own lines (S7, D-105): the terminal greeting shows one a
+  # day, Neovim's start screen one at random. Original lines in the
+  # Spell's bracketed voice.
+  spellLines = [
+    "[Aspirant! Welcome to the Nightmare Spell.]"
+    "[You have survived another night.]"
+    "[Your Shadow stirs.]"
+    "[Essence restored.]"
+    "[A new Nightmare is approaching.]"
+    "[The Spell is watching.]"
+    "[Your soul resonates with the darkness.]"
+  ];
 in
 {
   meta = {
@@ -191,6 +204,9 @@ in
 
   # Rebuild-time surfaces (D-012), for the configured theme.
   integration = {
+    # Terminal tools themed from these tokens (D-051), S7.
+    tools = [ "btop" "bat" "yazi" "cava" ];
+
     # Entering the Spell, boot half (S8b, D-102): the Limine menu over the
     # Soul Sea, then the black sun with its seven cores while the
     # passphrase is written in Elder Futhark, one rune per character.
@@ -221,6 +237,77 @@ in
       reach = "accent.primary";
       veil = 0.90;
       count = 36;
+    };
+
+    # The Spell speaks (S7, D-105). Every label sits beside the real
+    # value, never instead of it.
+    system.settings.labels = { network = "[THREADS]"; battery = "[ESSENCE]"; };
+    # The seven ranks of the Awakened, lowest first, beside the OSD's
+    # real percentage.
+    osd.settings.levels = [ "Dormant" "Awakened" "Ascended" "Transcendent" "Supreme" "Sacred" "Divine" ];
+    # The dashboard in the Spell's words; real values stay beneath.
+    epigraph.settings = { title = "The Spell"; lines = spellLines; };
+    weather.settings = { title = "The Waking World"; unavailableText = "[The waking world is hidden from you.]"; };
+    calendar.settings = { title = "Days Awake"; moonLabel = "The moon over the waking world"; };
+    "session-lock".settings = { title = "The Soul Sea"; hint = "[Return to the Soul Sea.]"; };
+    meters.settings = {
+      title = "[Attributes]";
+      labels = {
+        cpu = { title = "Essence"; plain = "CPU"; };
+        memory = { title = "Soul"; plain = "RAM"; };
+        temperature = { title = "Corruption"; plain = "temperature"; };
+        disk = { title = "Memories"; plain = "disk /"; };
+      };
+      calmText = "[stable]";
+      dangerText = "[the Corruption spreads]";
+    };
+    # Toasts stay plain cards; chosen apps speak in the Spell's voice
+    # beside their real name, summary and actions (D-056, D-105).
+    correspondence.settings.personas = [
+      { apps = [ "grimblast" ]; label = "[Memory: Captured Vision.]"; variant = "card"; }
+      {
+        apps = [ "discord" "vesktop" "slack" "signal" "telegram" "org.telegram.desktop" "element" "whatsapp" ];
+        label = "[A message from the waking world.]";
+        variant = "card";
+      }
+    ];
+    terminal.settings = {
+      greeting.lines = spellLines;
+      commandNotFound.format = "[Unknown rune: {command}.]";
+      # Starship (D-050): the region beside the workspace number, the git
+      # counts as Memories, a failed command beside its real exit code.
+      prompt = {
+        workspace = {
+          catalog = "widgets.workspaces.settings.items";
+          glyph = "◉";
+          format = "{glyph} {label} {id}";
+        };
+        git.label = "Memories";
+        failure.label = "Nightmare failed";
+      };
+      neovim = {
+        colorscheme = true;
+        start = {
+          title = "The Nightmare Spell";
+          epigraphs = spellLines;
+          recentLabel = "Recent Memories";
+        };
+      };
+      # fastfetch as the rune sheet (D-051): the black sun, each row's
+      # rune name beside its real key.
+      fastfetch = {
+        title = "Runes";
+        logo = "boot/black_sun.svg";
+        labels = {
+          user = "Name";
+          distro = "Aspect";
+          kernel = "Rank";
+          uptime = "Awakened";
+          shell = "Class";
+          mem = "Essence";
+          pkgs = "Memories";
+        };
+      };
     };
 
     # Entering the Spell, login half (S8b, D-103): threads gather into

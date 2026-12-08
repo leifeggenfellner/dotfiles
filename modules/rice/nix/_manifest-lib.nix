@@ -168,7 +168,9 @@ let
             if !(builtins.isList (p.apps or null) && p.apps != [ ] && lib.all builtins.isString p.apps)
             then fail "${at}.apps must be a non-empty list of app names"
             else if !(builtins.isString (p.label or null)) then fail "${at}.label must be a string"
-            else if (p.variant or "letter") != "letter" then fail "${at}.variant must be \"letter\""
+            # "card" (D-105) is the plain toast with the persona's label,
+            # icon and sound; "letter" the envelope.
+            else if !(builtins.elem (p.variant or "letter") [ "letter" "card" ]) then fail "${at}.variant must be \"letter\" or \"card\""
             else if p ? sound && !(builtins.isString sound && (theme.assets.sounds or { }) ? ${sound})
             then fail "${at}.sound must name an entry in assets.sounds"
             else if p ? icon && !builtins.isString p.icon then fail "${at}.icon must be an icon name"
@@ -273,7 +275,13 @@ let
           else fail "${at}.${key} must be a number from 0 to 1";
         bool = key: v: if builtins.isBool v then true else fail "${at}.${key} must be a bool";
       in
-      [ (checkClosed at [ "bluetooth" "showTray" "batteryGauge" "lowBattery" "criticalBattery" ] s) ]
+      [ (checkClosed at [ "bluetooth" "showTray" "batteryGauge" "lowBattery" "criticalBattery" "labels" ] s) ]
+      # Diegetic labels (D-105) beside the network icon and battery value.
+      ++ lib.optionals (s ? labels) [
+        (checkClosed "${at}.labels" [ "network" "battery" ] s.labels)
+        (if lib.all builtins.isString (lib.attrValues s.labels) then true
+        else fail "${at}.labels values must be strings")
+      ]
       ++ lib.optional (s ? bluetooth) (bool "bluetooth" s.bluetooth)
       ++ lib.optional (s ? showTray) (bool "showTray" s.showTray)
       ++ lib.optional (s ? lowBattery) (fraction "lowBattery" s.lowBattery)
@@ -284,6 +292,27 @@ let
         (fraction "batteryGauge.empty" (s.batteryGauge.empty or 1))
         (if (s.batteryGauge.full or 0) < (s.batteryGauge.empty or 1) then true
         else fail "${at}.batteryGauge.full must sit above empty")
+      ]
+    )
+    ++ lib.optionals ((theme.widgets.osd.settings or null) != null) (
+      # OSD level names (D-105), lowest first, beside the real percentage.
+      let
+        at = "widgets.osd.settings";
+        s = theme.widgets.osd.settings;
+      in
+      [ (checkClosed at [ "levels" ] s) ]
+      ++ lib.optional (s ? levels) (
+        if builtins.isList s.levels && lib.length s.levels >= 2 && lib.length s.levels <= 12
+        && lib.all (l: builtins.isString l && l != "") s.levels then true
+        else fail "${at}.levels must be 2 to 12 non-empty names, lowest first"
+      )
+    )
+    ++ lib.optionals ((theme.widgets.terminal.settings.greeting.lines or null) != null) (
+      # Greeting lines (D-105): one a day, in the accent.
+      let l = theme.widgets.terminal.settings.greeting.lines; in
+      [
+        (if builtins.isList l && l != [ ] && lib.all (x: builtins.isString x && x != "") l then true
+        else fail "widgets.terminal.settings.greeting.lines must be a non-empty list of lines")
       ]
     )
     ++ lib.optionals ((theme.widgets.media.settings or null) != null) (

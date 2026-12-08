@@ -1683,3 +1683,21 @@ Concretized as D-104; S6 of `docs/design/shadow-slave-sunless.md` (#96).
   headless over another still (scene held back) and the Soul Sea
   (running); lock still lookup; Cyberpunk and LoTM manifests identical.
 - Next: S7, the Spell speaks.
+
+## Phase 90 — Sunless S7: the Spell speaks ✅
+
+Concretized as D-105; S7 of `docs/design/shadow-slave-sunless.md` (#96).
+
+- ✅ Bar glance labels, OSD level names, `card` personas and greeting
+  lines in the contract, with negative cases.
+- ✅ Sunless: `[THREADS]`/`[ESSENCE]`, the seven ranks on the OSD, the
+  dashboard in the Spell's words, Memory and waking-world toasts, a
+  Spell line a day, the prompt, Neovim, the fastfetch rune sheet, and
+  btop/bat/yazi/cava.
+- Verified: checks (validation, query, prompt, neovim, tools, lint), the
+  fastfetch card, the built shell headless (bar, OSD, toasts,
+  dashboard).
+- Not yet verified: a real terminal and Neovim session after a rebuild.
+- Follow-up: neutral fallback titles in `DashboardGrid` (LoTM copy
+  shows on Cyberpunk).
+- Next: S8, chrome and motion (window borders, cursor; boot is done).

@@ -2772,6 +2772,55 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
   runes alone at 14 px.
 - Why: S6's identity, and the picker's stills must be visible.
 
+
+### D-105 — The Spell speaks: glance labels, OSD levels, card personas, greeting lines
+
+- Date: 2026-12-08 · Status: active · Extends D-042, D-050, D-051, D-056,
+  D-064 · Sunless S7 (#96)
+- Four small contract additions, each a label beside the real value and
+  each validated with negative cases:
+  - `widgets.system.settings.labels = { network?; battery?; }`: words
+    in the bar glance beside the network icon and the battery value.
+  - `widgets.osd.settings.levels`: 2–12 names, lowest first; the OSD
+    shows the level's name beside the real percentage (and widens to
+    fit it).
+  - Persona `variant = "card"` (D-056 allowed only `"letter"`): the
+    plain toast with the persona's label, icon and sound, for themes
+    without the letter envelope.
+  - `widgets.terminal.settings.greeting.lines`: without a daily card,
+    `rice-terminal greeting` prints one line a day (days since the
+    epoch, so stable all day), in the accent. `rice-query`'s check
+    covers it.
+- Sunless, as data:
+  - bar `[THREADS]` and `[ESSENCE]`; the OSD in the seven ranks
+    (Dormant, Awakened, Ascended, Transcendent, Supreme, Sacred,
+    Divine);
+  - dashboard: "The Spell" rotating the Spell's lines, `[Attributes]`
+    with Essence (CPU), Soul (RAM), Corruption (temperature) and
+    Memories (disk), "The Waking World", "Days Awake", the lock tile
+    "[Return to the Soul Sea.]";
+  - toasts: grimblast's as `[Memory: Captured Vision.]`, messaging
+    apps' as `[A message from the waking world.]`;
+  - terminal: a Spell line a day as the greeting, `[Unknown rune:
+    {command}.]`, Starship with the region beside the workspace number,
+    git counts as Memories and "Nightmare failed" beside a failed exit
+    code, Neovim's start screen "The Nightmare Spell" with the lines and
+    "Recent Memories", fastfetch as the "Runes" sheet (Name, Aspect,
+    Rank, Awakened, Class, Essence, Memories) with the black sun;
+  - `integration.tools`: btop, bat, yazi and cava from the tokens.
+- The Spell's lines are original, in its bracketed voice, kept once as
+  `spellLines` in `_theme.nix` and shared by the greeting, Neovim and
+  the dashboard epigraph.
+- Found, not changed: `DashboardGrid`'s fallback card titles are LoTM's
+  copy ("Beyonder Vitals", "Sky Omens", "Lunar Ledger"), which a theme
+  without titles (Cyberpunk) shows today. Left for a separate change,
+  since it alters Cyberpunk.
+- Verified: manifest validation, rice-query (lines, colour), prompt,
+  neovim, tools and lint checks; the fastfetch card run; the built shell
+  headless under its own D-Bus session (bar labels, OSD rank with faked
+  audio, both personas via notify-send, the dashboard).
+- Why: the Spell's voice for Sunless, theme-blind for any theme.
+
 ---
 
 ## Legacy imports

@@ -241,7 +241,8 @@ and exposes it exclusively through the `Theme` facade.
    bar style (`kind` from `[ "threads" ]`, colour token refs, `veil`
    0.6–0.97, `count` 8–48); and
    `widgets.clock.settings.layout` (`stacked` | `inline`). D-064 adds
-   settings for `system`, `media`, `monitor-profile` and the opt-in
+   settings for `system` (D-105 adds `labels = { network?; battery?; }`),
+   `media`, `monitor-profile` and the opt-in
    `tray` hatch, and the icon names `wifi-0`…`wifi-3`, `battery-ink` and
    `battery-ink-low`, used when the theme names them. D-065 adds
    `widgets.workspaces.settings.bezel`. D-067 adds
@@ -325,3 +326,12 @@ Binds, rules, input, and other behavioral settings are never manifest-controlled
   entry and a ROADMAP migration note.
 - The loader aliases renamed/removed fields for one migration cycle and logs a
   warning; it never crashes on an older supported version.
+
+### Additions from D-105 (the Spell speaks)
+
+- `widgets.osd.settings.levels`: 2–12 names, lowest first, shown beside
+  the OSD's real percentage.
+- `widgets.correspondence.settings.personas[].variant`: `"letter"` (the
+  default) or `"card"`, the plain toast with the persona's label.
+- `widgets.terminal.settings.greeting.lines`: a non-empty list; without
+  a `daily` card the greeting prints one a day in the accent.

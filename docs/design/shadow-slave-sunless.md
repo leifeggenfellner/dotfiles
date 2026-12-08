@@ -575,6 +575,13 @@ mocked up and declined) and kept the seven region names. S6 is done.
     (`[Rank]`, `[Aspect: NixOS]`, `[Shadow Cores: n/7]`).
   - Neovim, btop, bat, yazi and cava from the existing generators.
 
+S7 shipped as D-105 (2026-12-08). Changes from the plan: the bar glance
+and the OSD had no label settings, so the contract gained
+`system.settings.labels` and `osd.settings.levels`; personas gained a
+plain `card` variant; the greeting gained `lines`. The "[Shadow Cores:
+n/7]" fastfetch row was not done (a dynamic value fastfetch cards can't
+compute); the sheet labels the real rows instead.
+
 ### S8 — Chrome and motion (epic Phase D)
 
 - **Window borders and motion** come from `tokens.chrome` and

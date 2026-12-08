@@ -409,6 +409,13 @@ let
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "zoom" ] lotm.integration.cursor.shapes.move lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "hotspot" ] [ 0.5 1.5 ] lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "svg" ] ../themes/lotm/assets/preview.png lotm))
+    # The Spell speaks (D-105).
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "system" "settings" "labels" "volume" ] "[SOUL]" sunless))
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "system" "settings" "labels" "battery" ] 3 sunless))
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "osd" "settings" "levels" ] [ "Only" ] sunless))
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "osd" "settings" "scale" ] 7 sunless))
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "terminal" "settings" "greeting" "lines" ] [ ] sunless))
+    (evaluates "shadow-slave" (setAtPath [ "widgets" "correspondence" "settings" "personas" ] [{ apps = [ "x" ]; label = "y"; variant = "scroll"; }] sunless))
     # Scene stills (D-104).
     (evaluates "shadow-slave" (setAtPath [ "assets" "wallpaperScene" "stills" ] [ "nowhere.png" ] sunless))
     (evaluates "shadow-slave" (setAtPath [ "assets" "wallpaperScene" "stills" ] [ ] sunless))

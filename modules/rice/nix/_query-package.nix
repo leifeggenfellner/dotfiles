@@ -184,6 +184,16 @@ let
         # when autoDraw may claim today's record under extras.<ns>.<key>.
         greeting_pass() {
           render '
+            # Lines (D-105): without a daily card, the line for today,
+            # stable through the day, in the accent.
+            if ($settings.greeting.daily // null) == null then
+              ($settings.greeting.lines // empty) as $lines |
+              if ($lines | length) == 0 then empty else
+                (($today + "T00:00:00Z") | fromdateiso8601 / 86400 | floor) as $day |
+                paint($manifest) as $on |
+                "line\t" + $on + $lines[$day % ($lines | length)] + (if $on == "" then "" else "\u001b[0m" end)
+              end
+            else
             ($settings.greeting.daily // empty) as $daily |
             ($daily.record | segments) as $path |
             # An IPC-confirmed record stands in for the stored one, so the
@@ -201,6 +211,7 @@ let
               "draw\t\($path[1])\t\($path[2])\t"
                 + ({date: $today, id: $catalog[$i].id, index: $i} | with_entries(select(.value != null)) | tojson)
             else "line\t" + painted($daily.pendingLabel // empty) end
+            end
           ' --rawfile prefs_raw "$prefs_source" --arg today "$today" \
             --argjson override "$1" --argjson allowDraw "$2" --argjson seed "$RANDOM"
         }

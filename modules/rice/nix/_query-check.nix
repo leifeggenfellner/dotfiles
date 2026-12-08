@@ -29,12 +29,19 @@ let
       };
     };
   });
+  # Greeting lines (D-105): one a day, no daily card.
+  linesManifest = pkgs.writeText "sunless-manifest.json" (builtins.toJSON {
+    meta = { name = "shadow-slave"; schemaVersion = 2; };
+    tokens.colors.accent.primary = "#f4efe4";
+    widgets.terminal.settings.greeting.lines = [ "line zero" "line one" ];
+  });
   index = pkgs.writeText "rice-themes.json" (builtins.toJSON {
     schemaVersion = 1;
     default = "cyberpunk";
     themes = {
       cyberpunk = { displayName = "Cyberpunk"; manifest = cyberManifest; wallpapers = [ ]; };
       lotm = { displayName = "LOTM"; manifest = lotmManifest; wallpapers = [ ]; };
+      shadow-slave = { displayName = "Sunless"; manifest = linesManifest; wallpapers = [ ]; };
     };
   });
   # Stands in for the running shell's PrefsIpc.claimDaily: first writer per
@@ -176,6 +183,15 @@ pkgs.runCommand "rice-query"
   expect_status 1 "$terminal" greeting
   expect_status 1 "$terminal" command-not-found gti
   expect_status 1 "$query" daily
+
+  # Greeting lines: today's by days since the epoch, stable all day,
+  # painted in the accent; no prefs needed.
+  echo shadow-slave > "$XDG_STATE_HOME/rice/active"
+  if [ $(( $(date -u -d "$today" +%s) / 86400 % 2 )) -eq 0 ]; then line="line zero"; else line="line one"; fi
+  expect "$line" "$terminal" greeting
+  expect "$(printf '\033[38;2;244;239;228m%s\033[0m' "$line")" env RICE_TERMINAL_COLOR=1 "$terminal" greeting
+  expect_status 1 "$terminal" command-not-found gti
+  echo cyberpunk > "$XDG_STATE_HOME/rice/active"
 
   # Broken environment.
   expect_status 2 env RICE_INDEX=${malformedIndex} "$query" active
