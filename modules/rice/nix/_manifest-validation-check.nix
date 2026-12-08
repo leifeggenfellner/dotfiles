@@ -409,6 +409,10 @@ let
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "zoom" ] lotm.integration.cursor.shapes.move lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "hotspot" ] [ 0.5 1.5 ] lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "svg" ] ../themes/lotm/assets/preview.png lotm))
+    # Scene stills (D-104).
+    (evaluates "shadow-slave" (setAtPath [ "assets" "wallpaperScene" "stills" ] [ "nowhere.png" ] sunless))
+    (evaluates "shadow-slave" (setAtPath [ "assets" "wallpaperScene" "stills" ] [ ] sunless))
+    (evaluates "shadow-slave" (setAtPath [ "assets" "wallpaperScene" "stills" ] "soul_sea.png" sunless))
     # Threads awakening (D-103).
     (evaluates "shadow-slave" (setAtPath [ "widgets" "awakening" "settings" "kind" ] "smoke" sunless))
     (evaluates "shadow-slave" (setAtPath [ "widgets" "awakening" "settings" "ring" "glyphs" ] "" sunless))

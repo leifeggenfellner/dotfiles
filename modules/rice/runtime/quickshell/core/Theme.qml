@@ -238,6 +238,21 @@ QtObject {
     // The plate entry (D-097) for a wallpaper path: the one whose still
     // has the same file name, or null (no plate scene, or a still the
     // theme gave no motion).
+    // Whether the live scene plays over this still (D-104): a plate scene
+    // needs a plate for it; another kind plays over its `stills`, or over
+    // any still when it lists none.
+    function sceneFor(path) {
+        const sc = wallpaperScene;
+        if (!sc)
+            return false;
+        if (sc.kind === "plate")
+            return scenePlateFor(path) !== null;
+        if (!Array.isArray(sc.stills))
+            return true;
+        const name = typeof path === "string" ? path.split("/").pop() : "";
+        return sc.stills.indexOf(name) !== -1;
+    }
+
     function scenePlateFor(path) {
         const sc = wallpaperScene;
         if (!sc || sc.kind !== "plate" || typeof path !== "string" || path.length === 0)

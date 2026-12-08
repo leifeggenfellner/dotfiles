@@ -382,8 +382,10 @@ _: {
               setenv RICE_SUNLESS_LOCK_DISPLAY "$($JQ -r '.tokens.typography.families.display // empty' "$MANIFEST")"
               setenv RICE_SUNLESS_LOCK_SANS "$($JQ -r '.tokens.typography.families.sans // empty' "$MANIFEST")"
               setenv RICE_SUNLESS_LOCK_MONO "$($JQ -r '.tokens.typography.families.mono // empty' "$MANIFEST")"
-              # The still under the scene: the theme's first wallpaper.
-              setenv RICE_SUNLESS_LOCK_STILL "$($JQ -r '.assets.wallpapers[0] // empty' "$MANIFEST")"
+              # The still under the scene: the scene's first still (D-104),
+              # else the theme's first wallpaper.
+              setenv RICE_SUNLESS_LOCK_STILL "$($JQ -r '(.assets.wallpaperScene.stills[0] // null) as $s
+                | [.assets.wallpapers[] | select($s == null or endswith("/" + $s))][0] // empty' "$MANIFEST")"
             fi
             ;;
           *) echo "rice-lock-screen: unknown variant: $variant" >&2; exit 64 ;;

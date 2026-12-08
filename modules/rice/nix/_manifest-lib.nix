@@ -878,7 +878,8 @@ let
   # with a motion map (an RGB PNG under assets/), a light source and a
   # swirl centre in plate uv, a shafts strength and two tints. The
   # runtime plays the entry whose still is on screen, and none for a
-  # still without one.
+  # still without one. Other kinds may list `stills` (D-104) to play only
+  # over those; without it they play over every still.
   sceneKinds = [ "soul-sea" "plate" ];
   sceneTints = {
     soul-sea = [ "corona" "core" "danger" ];
@@ -937,8 +938,15 @@ let
         (if builtins.isList (sc.plates or null) then sc.plates else [ ]))
     else
       [
-        (checkClosed at [ "kind" "tints" ] sc)
+        (checkClosed at [ "kind" "tints" "stills" ] sc)
         (if sc ? tints then true else fail "${at}.tints is required")
+        # D-104: the scene plays only over these stills; absent, over any.
+        (if !(sc ? stills) then true
+        else if !(builtins.isList sc.stills && sc.stills != [ ]) then fail "${at}.stills must be a non-empty list"
+        else
+          let bad = lib.filter (n: !(lib.elem n names)) sc.stills; in
+          if bad == [ ] then true
+          else fail "${at}.stills must name the theme's wallpapers [${lib.concatStringsSep " " names}], got ${builtins.toJSON bad}")
       ]
       ++ lib.optionals (sc ? tints) (tintChecks "${at}.tints" sceneTints.${kind} sc.tints)
   );

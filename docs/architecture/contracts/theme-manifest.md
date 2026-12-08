@@ -119,6 +119,7 @@ and exposes it exclusively through the `Theme` facade.
         core = "accent.primary";   # the lit core (active workspace)
         danger = "accent.tertiary"; # a refused unlock (lock variant)
       };
+      stills = [ "soul_sea.png" ]; # optional, D-104: play only over these wallpapers
     };                             # the still wallpaper stays as the fallback
     # or, D-097, motion over painted stills:
     # wallpaperScene = {

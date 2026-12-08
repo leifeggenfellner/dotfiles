@@ -65,8 +65,9 @@ Item {
     // desktop is exposed: a bare workspace, or the pointer over the
     // scene in the last `sceneGraceMs` (beside a floating window).
     // A plate scene (D-097) only has something to play when the still
-    // on screen is one of its plates.
-    readonly property bool sceneMountAllowed: Theme.wallpaperScene !== null && PrefsState.liveWallpaper && (Theme.wallpaperScene.kind !== "plate" || Theme.scenePlateFor(WallpaperState.current) !== null)
+    // on screen is one of its plates; another kind may list its stills
+    // (D-104).
+    readonly property bool sceneMountAllowed: Theme.wallpaperScene !== null && PrefsState.liveWallpaper && Theme.sceneFor(WallpaperState.current)
     readonly property bool sceneAllowed: governor.sceneMountAllowed && Theme.motion.enabled && !PrefsState.reduceMotion && PrefsState.ambientMode !== "off" && !PowerState.onBattery && !HyprState.anyFullscreen && !governor.locked
     readonly property int sceneGraceMs: 10000
     // screen name → epoch ms until which a recent hover keeps it exposed.

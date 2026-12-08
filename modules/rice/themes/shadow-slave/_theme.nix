@@ -180,7 +180,13 @@ in
     wallpaperScene = {
       kind = "soul-sea";
       tints = { corona = "fg.primary"; core = "accent.primary"; danger = "accent.tertiary"; };
+      # Only over its own still (D-104): the other stills show as they are.
+      stills = [ "soul_sea.png" ];
     };
+    # The first login after a boot always opens on the Soul Sea, where
+    # the Spell's greeting is centred (D-096, D-103); the other stills
+    # are in the picker.
+    wallpaperWeights = { "soul_sea.png" = 1; };
   };
 
   # Rebuild-time surfaces (D-012), for the configured theme.
