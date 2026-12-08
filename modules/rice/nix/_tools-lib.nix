@@ -412,7 +412,9 @@ let
     shadow = t.bg.sunken;
     selected-row = t.fg.muted;
     button = t.accent.primary;
-    button-active = t.state.warn;
+    # Pressed: the same accent, as Spotify's own green (D-108), not a
+    # second hue.
+    button-active = t.accent.primary;
     button-disabled = t.bg.surface2;
     tab-active = t.bg.surface1;
     notification = t.bg.elevated;

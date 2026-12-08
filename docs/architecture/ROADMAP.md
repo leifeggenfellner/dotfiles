@@ -1725,6 +1725,6 @@ Concretized as D-107; S9 of `docs/design/shadow-slave-sunless.md` (#96).
 - Verified: cue levels and spectrograms, tools check, the built shell
   playing cues through a logging player.
 - The Sunless plan (S0–S9) is complete. Open: live checks on a real
-  session (lock, boot, chrome, terminal), and the follow-ups named in
-  D-105 (dashboard fallback titles) and D-107 (Spotify's pressed
-  button).
+  session (lock, boot, chrome, terminal). The follow-ups from D-105 and
+  D-107 shipped as D-108 (plain dashboard fallback titles; Spotify's
+  pressed button keeps the accent).

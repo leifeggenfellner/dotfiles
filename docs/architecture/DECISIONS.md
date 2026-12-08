@@ -2884,6 +2884,24 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
   unmuted (the awakening's chime, a notification, a critical one).
 - Why: the last phase of the Sunless plan.
 
+
+### D-108 — Plain dashboard fallback titles; Spotify's pressed button keeps the accent
+
+- Date: 2026-12-08 · Status: active · Amends D-059 · Follow-ups from
+  D-105 and D-107
+- `DashboardGrid`'s fallback card titles were LoTM's copy ("Observatory",
+  "Beyonder Vitals", "Sky Omens", "Lunar Ledger"), shown by any theme
+  that names none, which is Cyberpunk. They are now plain: Overview,
+  System, Weather, Calendar, and Lock for the lock card (which showed
+  its raw id). Theme copy still comes from `settings.title`; LoTM and
+  Sunless set all of theirs, so only Cyberpunk's dashboard changes.
+- **D-059 amendment:** the Spotify colours' `button-active` was
+  `state.warn`, a second hue on every press (gold on Sunless). It is now
+  `accent.primary`, as Spotify's own pressed button keeps its green.
+  LoTM's pressed button moves from its warn amber to its gold, in line
+  with D-079's one gold. The tools check asserts it.
+- Verified: lint and tools checks; Cyberpunk's dashboard headless.
+
 ---
 
 ## Legacy imports

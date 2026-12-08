@@ -55,6 +55,8 @@ assert lib.attrNames lotmTools.spotify == lib.sort lib.lessThan [
   "misc"
 ];
 assert lib.all (v: builtins.match "[0-9a-f]{6}" v != null) (lib.attrValues lotmTools.spotify);
+# A pressed button keeps the accent (D-108), never a second hue.
+assert lotmTools.spotify."button-active" == lotmTools.spotify.button;
 pkgs.runCommand "rice-tools"
 {
   nativeBuildInputs = [ pkgs.fastfetch pkgs.bat pkgs.python3 pkgs.gnugrep pkgs.jq ];

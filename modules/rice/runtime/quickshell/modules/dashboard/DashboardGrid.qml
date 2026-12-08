@@ -291,11 +291,14 @@ Item {
 
     function titleFor(widget) {
         const settings = widget.settings ?? {};
+        // Plain fallbacks for a theme that names none (D-108); a theme's
+        // own copy comes from its settings.
         const fallback = ({
-                epigraph: "Observatory",
-                meters: "Beyonder Vitals",
-                weather: "Sky Omens",
-                calendar: "Lunar Ledger"
+                epigraph: "Overview",
+                meters: "System",
+                weather: "Weather",
+                calendar: "Calendar",
+                "session-lock": "Lock"
             })[widget.widgetId] ?? widget.widgetId;
         return settings.cardTitle ?? settings.title ?? fallback;
     }
