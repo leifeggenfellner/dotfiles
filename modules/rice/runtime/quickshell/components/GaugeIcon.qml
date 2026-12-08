@@ -35,7 +35,10 @@ Item {
             y: -root.line
             width: root.size
             height: root.size
-            source: Theme.iconUrl(Theme.icon(root.ink))
+            // Only a file can be clipped as ink. A glyph (a theme without
+            // the ink icon, where the gauge stays hidden) loads nothing.
+            readonly property string value: Theme.icon(root.ink)
+            source: Theme.iconIsFile(value) ? Theme.iconUrl(value) : ""
             sourceSize.width: root.size * 2
             sourceSize.height: root.size * 2
             smooth: true
