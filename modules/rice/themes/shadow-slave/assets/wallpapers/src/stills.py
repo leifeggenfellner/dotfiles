@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Sunless wallpaper stills (S6, D-104): Forgotten Shore, Dark City and
-Crimson Spire, written as SVG next to soul_sea.svg. Geometric and
+"""Sunless wallpaper stills (S6, D-104): the Crimson Spire, written as SVG
+next to soul_sea.svg. Geometric and
 original, in the theme's tokens; seeded, so a rerun gives the same
 files. The build rasterizes them (D-093).
 
@@ -87,208 +87,138 @@ def horizon_line(y):
     return f'<line x1="0" y1="{f(y)}" x2="{W}" y2="{f(y)}" stroke="{ASH}" stroke-opacity="0.12" stroke-width="1.5"/>'
 
 
-# ── Forgotten Shore ──────────────────────────────────────────
-def maze(rng, cols, rows):
-    """A perfect maze by depth-first carving; returns the standing walls
-    as unit segments ((x0, z0), (x1, z1)) on the grid."""
-    seen = [[False] * rows for _ in range(cols)]
-    open_ = set()
-    stack = [(cols // 2, 0)]
-    seen[cols // 2][0] = True
-    while stack:
-        x, z = stack[-1]
-        nbrs = [(x + dx, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))
-                if 0 <= x + dx < cols and 0 <= z + dz < rows and not seen[x + dx][z + dz]]
-        if not nbrs:
-            stack.pop()
-            continue
-        nx, nz = rng.choice(nbrs)
-        open_.add(frozenset(((x, z), (nx, nz))))
-        seen[nx][nz] = True
-        stack.append((nx, nz))
-    walls = []
-    for x in range(cols):
-        for z in range(rows):
-            if x + 1 < cols and frozenset(((x, z), (x + 1, z))) not in open_:
-                walls.append(((x + 1, z), (x + 1, z + 1)))
-            if z + 1 < rows and frozenset(((x, z), (x, z + 1))) not in open_:
-                walls.append(((x, z + 1), (x + 1, z + 1)))
-    return walls
-
-
-def forgotten_shore():
-    rng = random.Random(11)
-    hz = 0.5 * H
-    d_sky, b_sky = sky(SUNKEN, "#121118", hz)
-    d_sea, b_sea = sea(hz)
-    d_mist, b_mist = mist(hz, 80, 0.45)
-
-    # A pale gap in the cloud behind the castle: the only light.
-    d_glow = (
-        f'<radialGradient id="pale" cx="{W * 0.22}" cy="{hz * 0.62}" r="760" gradientUnits="userSpaceOnUse">'
-        f'<stop offset="0" stop-color="{ASH}" stop-opacity="0.16"/><stop offset="1" stop-color="{ASH}" stop-opacity="0"/></radialGradient>'
-    )
-    b_glow = f'<rect width="{W}" height="{f(hz)}" fill="url(#pale)"/>'
-
-    # The coral labyrinth, drowned: a maze laid on the water in
-    # perspective, its walls crimson, near walls brighter and thicker.
-    cols, rows, cell = 40, 26, 1.0
-    focal, cam = 900.0, 1.6
-    z_near = 1.2
-
-    def project(x, z):
-        depth = z_near + z * cell
-        return W / 2 + (x - cols / 2) * cell / depth * focal, hz + cam / depth * focal
-
-    coral = ['<g fill="none" stroke-linecap="square">']
-    for (x0, z0), (x1, z1) in maze(rng, cols, rows):
-        (ax, ay), (bx, by) = project(x0, z0), project(x1, z1)
-        if max(ax, bx) < -50 or min(ax, bx) > W + 50:
-            continue
-        near = 1 - min(z0, z1) / rows
-        coral.append(
-            f'<line x1="{f(ax)}" y1="{f(ay)}" x2="{f(bx)}" y2="{f(by)}" stroke="{CRIMSON}" '
-            f'stroke-opacity="{0.06 + 0.34 * near ** 2:.3f}" stroke-width="{0.6 + 2.6 * near ** 2:.1f}"/>'
-        )
-    coral.append("</g>")
-
-    # The cliff on the left, a ruined castle on it, black on the pale.
-    INK = "#020203"
-    top = H * 0.36
-    cliff = [(0, top - 10), (W * 0.07, top), (W * 0.12, top + 40), (W * 0.17, top + 30), (W * 0.22, top + 120),
-             (W * 0.28, hz - 40), (W * 0.34, hz), (0, hz)]
-    d = "M" + " L".join(f"{f(a)} {f(b)}" for a, b in cliff) + " Z"
-    castle = [f'<path d="{d}" fill="{INK}"/>', f'<g fill="{INK}">']
-    for x0, w, h, broken in ((W * 0.020, 80, 250, 0.0), (W * 0.052, 150, 170, 0.45), (W * 0.094, 62, 330, 0.0),
-                             (W * 0.122, 110, 130, 0.6), (W * 0.150, 46, 200, 0.5)):
-        base = top + 20
-        t0 = base - h
-        if broken:
-            castle.append(f'<path d="M{f(x0)} {f(base)} V{f(t0 + h * 0.15)} L{f(x0 + w * broken)} {f(t0)} L{f(x0 + w)} {f(t0 + h * 0.35)} V{f(base)} Z"/>')
-        else:
-            castle.append(f'<rect x="{f(x0)}" y="{f(t0)}" width="{w}" height="{h}"/>')
-            for k in range(0, int(w) - 6, 20):
-                castle.append(f'<rect x="{f(x0 + k)}" y="{f(t0 - 16)}" width="11" height="17"/>')
-    castle.append("</g>")
-
-    defs = "\n".join([d_sky, d_sea, d_mist, d_glow])
-    body = "\n".join([b_sky, b_glow, b_sea, "\n".join(coral), b_mist, "\n".join(castle), horizon_line(hz)])
-    return svg("the Forgotten Shore", "Night on the shore: the dark sea over a drowned labyrinth of crimson coral, a ruined castle on the cliff.", defs, body)
-
-
-# ── Dark City ────────────────────────────────────────────────
-def dark_city():
-    rng = random.Random(23)
-    hz = 0.70 * H
-    d_sky, b_sky = sky(SUNKEN, "#15141b", hz)
-    d_sea, b_sea = sea(hz, rules=30)
-
-    # A hollow moon: only its ring, the city has no light of its own.
-    moon = (
-        f'<circle cx="{W * 0.72}" cy="{H * 0.2}" r="96" fill="none" stroke="{ASH}" stroke-opacity="0.22" stroke-width="2"/>'
-        f'<circle cx="{W * 0.72}" cy="{H * 0.2}" r="150" fill="none" stroke="{ASH}" stroke-opacity="0.05" stroke-width="14"/>'
-    )
-
-    def skyline(seed, base, lo, hi, fill, spires=0.15, broken=0.35):
-        r = random.Random(seed)
-        x, parts = -40, []
-        while x < W + 40:
-            w = r.uniform(60, 190)
-            h = r.uniform(lo, hi)
-            top = base - h
-            kind = r.random()
-            if kind < spires:
-                # A thin spire on a narrow tower.
-                parts.append(f"M{f(x)} {f(base)} V{f(top)} L{f(x + w / 2)} {f(top - min(w * 1.6, h * 0.6))} L{f(x + w)} {f(top)} V{f(base)} Z")
-            elif kind < spires + broken:
-                # One slanted break: a roof that fell in.
-                parts.append(f"M{f(x)} {f(base)} V{f(top)} L{f(x + w)} {f(top + r.uniform(0.1, 0.3) * h)} V{f(base)} Z")
-            else:
-                parts.append(f"M{f(x)} {f(base)} V{f(top)} H{f(x + w)} V{f(base)} Z")
-            x += w + r.uniform(-10, 18)
-        return f'<path d="{" ".join(parts)}" fill="{fill}"/>'
-
-    layers, defs_m = [], []
-    for i, (lo, hi, fill, op) in enumerate(((180, 420, "#1b1a21", 0.30), (140, 360, "#141319", 0.35),
-                                              (90, 300, "#0d0c11", 0.40), (60, 240, SUNKEN, 0.0))):
-        base = hz - 40 + i * 14
-        layers.append(skyline(100 + i, base, lo, hi, fill))
-        if op:
-            d_m, b_m = mist(base - 30, 120, op * 0.6, gid=f"mist{i}")
-            defs_m.append(d_m)
-            layers.append(b_m)
-
-    # The cathedral at the centre, taller than the rest.
-    cx, base = W * 0.47, hz - 4
-    cath = (
-        f'<path d="M{f(cx - 160)} {f(base)} V{f(base - 380)} L{f(cx - 120)} {f(base - 470)} L{f(cx - 80)} {f(base - 380)} V{f(base - 300)} '
-        f'H{f(cx - 40)} V{f(base - 560)} L{f(cx)} {f(base - 860)} L{f(cx + 40)} {f(base - 560)} V{f(base - 300)} H{f(cx + 80)} '
-        f'V{f(base - 380)} L{f(cx + 120)} {f(base - 470)} L{f(cx + 160)} {f(base - 380)} V{f(base)} Z" fill="{SUNKEN}"/>'
-        f'<circle cx="{f(cx)}" cy="{f(base - 420)}" r="30" fill="none" stroke="{ASH}" stroke-opacity="0.08" stroke-width="2"/>'
-    )
-
-    # Ash falling, thin and sparse.
-    ash = [f'<g stroke="{ASH}">']
-    for _ in range(140):
-        x, y = rng.uniform(0, W), rng.uniform(0, hz)
-        ash.append(f'<line x1="{f(x)}" y1="{f(y)}" x2="{f(x - 4)}" y2="{f(y + rng.uniform(10, 26))}" stroke-opacity="{rng.uniform(0.03, 0.09):.3f}" stroke-width="1"/>')
-    ash.append("</g>")
-
-    defs = "\n".join([d_sky, d_sea] + defs_m)
-    # The moon's ring of light, broken on the lake.
-    reflection = broken_light(rng, W * 0.72, hz, ASH, strength=0.18, spread=60, rules=30)
-    body = "\n".join([b_sky, moon, "\n".join(layers), cath, b_sea, reflection, "\n".join(ash), horizon_line(hz)])
-    return svg("the Dark City", "A ruined city in layers of fog under a hollow moon, ash falling.", defs, body)
-
-
 # ── Crimson Spire ────────────────────────────────────────────
+DEEP = "#5c1119"   # the spire's shadowed side
+EMBER = "#c7313f"  # lit crimson (state.danger)
+
+
+def blob(rng, cx, cy, rx, ry, fill, opacity, n=7):
+    """A cloud mass: overlapping ellipses under one blur."""
+    out = []
+    for _ in range(n):
+        out.append(
+            f'<ellipse cx="{f(cx + rng.uniform(-rx, rx) * 0.7)}" cy="{f(cy + rng.uniform(-ry, ry) * 0.5)}" '
+            f'rx="{f(rx * rng.uniform(0.35, 0.7))}" ry="{f(ry * rng.uniform(0.4, 0.8))}" fill="{fill}" fill-opacity="{opacity:.2f}"/>'
+        )
+    return "\n".join(out)
+
+
 def crimson_spire():
     rng = random.Random(37)
-    hz = 0.62 * H
-    cx = W * 0.5
-    d_sky, b_sky = sky("#08070a", "#141118", hz)
+    hz = 0.70 * H
+    cx = W * 0.6
+    d_sky, b_sky = sky("#0a0709", "#17141a", hz)
     d_sea, b_sea = sea(hz)
 
-    glow = (
-        f'<radialGradient id="crown" cx="{cx}" cy="{H * 0.14}" r="620" gradientUnits="userSpaceOnUse">'
-        f'<stop offset="0" stop-color="{CRIMSON}" stop-opacity="0.45"/><stop offset="0.35" stop-color="{CRIMSON}" stop-opacity="0.12"/>'
-        f'<stop offset="1" stop-color="{CRIMSON}" stop-opacity="0"/></radialGradient>'
-        '<filter id="soft" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="16"/></filter>'
+    defs_extra = (
+        '<filter id="cloud" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="38"/></filter>'
+        '<filter id="soft" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="10"/></filter>'
+        f'<radialGradient id="storm" cx="{W * 0.74}" cy="{hz * 0.78}" r="900" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{ASH}" stop-opacity="0.30"/><stop offset="0.5" stop-color="{ASH}" stop-opacity="0.08"/>'
+        f'<stop offset="1" stop-color="{ASH}" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="crown" cx="{cx}" cy="{H * 0.17}" r="260" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{EMBER}" stop-opacity="0.55"/><stop offset="1" stop-color="{EMBER}" stop-opacity="0"/></radialGradient>'
     )
-    b_glow = f'<rect width="{W}" height="{f(hz)}" fill="url(#crown)"/>'
 
-    # Cloud banks the spire pierces: long flat ellipses.
-    clouds = []
-    for i in range(9):
-        y = H * (0.2 + 0.042 * i) + rng.uniform(-14, 14)
-        clouds.append(
-            f'<ellipse cx="{f(cx + rng.uniform(-700, 700))}" cy="{f(y)}" rx="{f(rng.uniform(380, 900))}" ry="{f(rng.uniform(14, 34))}" '
-            f'fill="#2c2832" fill-opacity="{rng.uniform(0.25, 0.5):.2f}" filter="url(#soft)"/>'
-        )
+    # The storm: crimson masses across the top, dark cloud below them, a
+    # pale break low behind the spire.
+    storm = [f'<rect width="{W}" height="{f(hz)}" fill="url(#storm)"/>', '<g filter="url(#cloud)">']
+    for _ in range(10):
+        storm.append(blob(rng, rng.uniform(-100, W + 100), rng.uniform(-60, H * 0.32), rng.uniform(260, 520), rng.uniform(90, 170),
+                          "#2a2229", rng.uniform(0.5, 0.8)))
+    for _ in range(9):
+        storm.append(blob(rng, rng.uniform(0, W * 0.9), rng.uniform(-40, H * 0.26), rng.uniform(180, 420), rng.uniform(60, 130),
+                          CRIMSON, rng.uniform(0.22, 0.42)))
+    for _ in range(5):
+        storm.append(blob(rng, rng.uniform(W * 0.45, W), rng.uniform(H * 0.42, hz - 60), rng.uniform(260, 480), rng.uniform(50, 100),
+                          "#3a3840", rng.uniform(0.35, 0.6)))
+    storm.append("</g>")
 
-    # The spire: a needle from the water to above the clouds, with crimson
-    # seams climbing it.
-    top, base = H * 0.05, hz
-    spire = (
-        f'<path d="M{f(cx - 120)} {f(base)} L{f(cx - 46)} {f(H * 0.42)} L{f(cx - 22)} {f(H * 0.2)} L{f(cx)} {f(top)} '
-        f'L{f(cx + 22)} {f(H * 0.2)} L{f(cx + 46)} {f(H * 0.42)} L{f(cx + 120)} {f(base)} Z" fill="{SUNKEN}"/>'
+    # The island: a dark rock with a broken top, the spire on its crown.
+    base = hz + 18
+    rock = [(cx - 520, base), (cx - 470, hz - 30), (cx - 380, hz - 60), (cx - 300, hz - 120), (cx - 180, hz - 150), (cx - 60, hz - 190),
+            (cx + 90, hz - 200), (cx + 200, hz - 160), (cx + 300, hz - 140), (cx + 380, hz - 90), (cx + 470, hz - 40), (cx + 540, base)]
+    island = [f'<path d="M{" L".join(f"{f(a)} {f(b)}" for a, b in rock)} Z" fill="#0a090c"/>']
+    # Its crest catches the storm light.
+    island.append(f'<path d="M{" L".join(f"{f(a)} {f(b - 1)}" for a, b in rock[1:-1])}" fill="none" stroke="{ASH}" stroke-opacity="0.10" stroke-width="2"/>')
+
+    # The spire: tiers narrowing upward, lit on the right, a balcony ring
+    # between tiers, window slits, a mast and a crown light.
+    tiers, y, w0 = [], hz - 190, 124.0
+    heights = [112, 94, 80, 68, 58, 49, 41]
+    for i, h in enumerate(heights):
+        w1 = w0 * 0.86
+        tiers.append((y, y - h, w0, w1))
+        y -= h + 12
+        w0 = w1 * 0.92
+    tower = []
+    for i, (yb, yt, wb, wt) in enumerate(tiers):
+        tower.append(f'<path d="M{f(cx - wb / 2)} {f(yb)} L{f(cx - wt / 2)} {f(yt)} L{f(cx)} {f(yt)} L{f(cx)} {f(yb)} Z" fill="{DEEP}"/>')
+        tower.append(f'<path d="M{f(cx)} {f(yb)} L{f(cx)} {f(yt)} L{f(cx + wt / 2)} {f(yt)} L{f(cx + wb / 2)} {f(yb)} Z" fill="{CRIMSON}"/>')
+        # Balcony ring at the top of each tier.
+        tower.append(f'<rect x="{f(cx - wt / 2 - 8)}" y="{f(yt - 12)}" width="{f(wt + 16)}" height="12" fill="#1a0a0d"/>')
+        tower.append(f'<rect x="{f(cx)}" y="{f(yt - 12)}" width="{f(wt / 2 + 8)}" height="3" fill="{EMBER}" fill-opacity="0.6"/>')
+        # Window slits.
+        for k in (-0.22, 0.18):
+            tower.append(f'<rect x="{f(cx + k * wb - 2.5)}" y="{f((yb + yt) / 2 - 11)}" width="5" height="18" fill="#140709"/>')
+    top = tiers[-1][1] - 12
+    mast_top = top - 130
+    tower.append(f'<path d="M{f(cx - 22)} {f(top)} L{f(cx)} {f(top - 70)} L{f(cx + 22)} {f(top)} Z" fill="{DEEP}"/>')
+    tower.append(f'<line x1="{f(cx)}" y1="{f(top - 60)}" x2="{f(cx)}" y2="{f(mast_top)}" stroke="#1a0a0d" stroke-width="4"/>')
+    tower.append(f'<circle cx="{f(cx)}" cy="{f(mast_top + 30)}" r="5" fill="{FLAME}"/>')
+    crown = f'<circle cx="{f(cx)}" cy="{f(mast_top + 30)}" r="260" fill="url(#crown)"/>'
+
+    # A smaller spire on the island's western shoulder.
+    sx = cx - 330
+    small = (
+        f'<path d="M{f(sx - 26)} {f(hz - 100)} L{f(sx - 18)} {f(hz - 260)} L{f(sx)} {f(hz - 330)} L{f(sx + 18)} {f(hz - 260)} '
+        f'L{f(sx + 26)} {f(hz - 100)} Z" fill="{DEEP}"/>'
+        f'<path d="M{f(sx)} {f(hz - 330)} L{f(sx + 18)} {f(hz - 260)} L{f(sx + 26)} {f(hz - 100)} L{f(sx)} {f(hz - 100)} Z" fill="{CRIMSON}" fill-opacity="0.8"/>'
+        f'<line x1="{f(sx)}" y1="{f(hz - 330)}" x2="{f(sx)}" y2="{f(hz - 400)}" stroke="#1a0a0d" stroke-width="3"/>'
     )
-    seams = [f'<g stroke="{CRIMSON}" fill="none">']
-    for k in range(-2, 3):
-        x0 = cx + k * 36
-        seams.append(f'<path d="M{f(x0)} {f(base)} L{f(cx + k * 6)} {f(top + 120)}" stroke-opacity="{0.35 - abs(k) * 0.08:.2f}" stroke-width="1.6"/>')
-    seams.append(f'<circle cx="{f(cx)}" cy="{f(top + 40)}" r="7" fill="{CRIMSON}" fill-opacity="0.9" stroke="none"/>')
-    seams.append("</g>")
-    # Its light on the water, broken along the sea's rules.
-    streak = broken_light(rng, cx, hz, CRIMSON)
-    d_mist, b_mist = mist(hz, 60, 0.35)
 
-    defs = "\n".join([d_sky, d_sea, glow, d_mist])
-    body = "\n".join([b_sky, b_glow, "\n".join(clouds[:5]), spire, "\n".join(seams), "\n".join(clouds[5:]), b_sea, streak, b_mist, horizon_line(hz)])
-    return svg("the Crimson Spire", "One needle rising from the water through the clouds, crimson at its crown.", defs, body)
+    # Surf breaking round the island: short pale strokes along the base.
+    surf = [f'<g stroke="{ASH}" stroke-linecap="round" filter="url(#soft)">']
+    for _ in range(70):
+        x = rng.uniform(cx - 640, cx + 680)
+        yy = base + rng.uniform(-14, 40)
+        ln = rng.uniform(30, 140)
+        surf.append(f'<line x1="{f(x)}" y1="{f(yy)}" x2="{f(x + ln)}" y2="{f(yy + rng.uniform(-3, 3))}" '
+                    f'stroke-opacity="{rng.uniform(0.12, 0.35):.2f}" stroke-width="{rng.uniform(3, 9):.1f}"/>')
+    surf.append("</g>")
+
+    # Foreground rocks along the bottom edge, black, a crimson glint on one.
+    fg = [(0, H)]
+    x = 0
+    while x < W:
+        x += rng.uniform(80, 220)
+        fg.append((x, H - rng.uniform(40, 150)))
+    fg.append((W, H))
+    rocks = f'<path d="M{" L".join(f"{f(a)} {f(b)}" for a, b in fg)} Z" fill="#050406"/>'
+
+    birds = [f'<g fill="none" stroke="#0d0a0e" stroke-width="3" stroke-linecap="round">']
+    for _ in range(4):
+        bx, by, s_ = rng.uniform(W * 0.15, W * 0.5), rng.uniform(H * 0.18, H * 0.34), rng.uniform(12, 22)
+        birds.append(f'<path d="M{f(bx - s_)} {f(by)} Q{f(bx - s_ / 2)} {f(by - s_ / 2)} {f(bx)} {f(by)} Q{f(bx + s_ / 2)} {f(by - s_ / 2)} {f(bx + s_)} {f(by)}"/>')
+    birds.append("</g>")
+
+    streak = broken_light(rng, cx, hz, EMBER, strength=0.45, spread=120)
+    d_mist, b_mist = mist(hz, 70, 0.35)
+
+    defs = "\n".join([d_sky, d_sea, defs_extra, d_mist])
+    body = "\n".join([b_sky, "\n".join(storm), "\n".join(birds), b_sea, streak, b_mist, small, "\n".join(island),
+                      crown, "\n".join(tower), "\n".join(surf), rocks, horizon_line(hz)])
+    # Film grain over the whole plate: it breaks the banding of the wide
+    # cloud blurs once the build quantizes them to 8 bits.
+    defs += (
+        '\n<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" '
+        'numOctaves="2" seed="5" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>'
+    )
+    body += f'\n<rect width="{W}" height="{H}" filter="url(#grain)" opacity="0.09"/>'
+    return svg("the Crimson Spire", "A tiered crimson spire on a rock island in a storm, red clouds overhead, surf at its foot.", defs, body)
 
 
 if __name__ == "__main__":
-    for name, make in (("forgotten_shore", forgotten_shore), ("dark_city", dark_city), ("crimson_spire", crimson_spire)):
+    for name, make in (("crimson_spire", crimson_spire),):
         (OUT / f"{name}.svg").write_text(make())
         print(f"wrote {name}.svg")

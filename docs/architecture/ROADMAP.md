@@ -1670,8 +1670,9 @@ Concretized as D-103; step 3 of S8b in
 
 Concretized as D-104; S6 of `docs/design/shadow-slave-sunless.md` (#96).
 
-- ✅ Forgotten Shore, Dark City and Crimson Spire as original SVG stills
-  from a seeded generator (`assets/wallpapers/src/stills.py`).
+- ✅ The Crimson Spire as an original SVG still from a seeded generator
+  (`assets/wallpapers/src/stills.py`); Forgotten Shore and Dark City
+  were drafted and dropped by the user.
 - ✅ `wallpaperScene.stills`: the Soul Sea scene plays only over its own
   still; the lock takes the scene's still; the first login after a boot
   opens on the Soul Sea.
@@ -1679,6 +1680,6 @@ Concretized as D-104; S6 of `docs/design/shadow-slave-sunless.md` (#96).
 - ✅ Workspace icons stay the cores and the region names stay (the
   user's choice).
 - Verified: manifest validation with negative cases; the built shell
-  headless over the Dark City (scene held back) and the Soul Sea
+  headless over another still (scene held back) and the Soul Sea
   (running); lock still lookup; Cyberpunk and LoTM manifests identical.
 - Next: S7, the Spell speaks.

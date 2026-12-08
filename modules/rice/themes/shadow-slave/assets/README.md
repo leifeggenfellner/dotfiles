@@ -7,10 +7,9 @@ Role directories, per the theme-manifest contract.
   rendered to 3840 px PNGs by the build (D-093); commit only the SVG.
   `soul_sea.svg` is the still Soul Sea and matches `soul-sea.frag` at
   rest (horizon 0.40, sun radius 0.085, core ring 0.205, tilt 0.30); the
-  live scene plays only over it (D-104). `forgotten_shore.svg`,
-  `dark_city.svg` and `crimson_spire.svg` (S6) are written by
-  `src/stills.py` (seeded; rerun it after an edit, never hand-edit the
-  SVGs).
+  live scene plays only over it (D-104). `crimson_spire.svg` (S6) is
+  written by `src/stills.py` (seeded; rerun it after an edit, never
+  hand-edit the SVG).
 - `art/`: kept images not used by the theme yet (credits in
   `art/CREDITS.md`). The Chained Isles island waits for a feature.
 
