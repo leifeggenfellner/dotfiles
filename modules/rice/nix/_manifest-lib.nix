@@ -557,17 +557,30 @@ let
           file = fileIn "integration.boot" boot;
         in
         [
-          (checkClosed "integration.boot" [ "sigil" "promptLabel" "font" "menu" ] boot)
+          (checkClosed "integration.boot" [ "sigil" "promptLabel" "font" "menu" "bullets" ] boot)
           (if boot ? sigil then file "sigil" [ ".svg" ] else fail "integration.boot.sigil is required")
           (if !(boot ? promptLabel) || builtins.isString boot.promptLabel then true
           else fail "integration.boot.promptLabel must be a string")
         ]
         ++ lib.optional (boot ? font) (file "font" [ ".ttf" ".otf" ])
-        # Boot menu (D-092): Limine reads JPEG, PNG and BMP wallpapers.
+        # Rune bullets (D-102): each typed character shows one of these
+        # glyphs, rendered from the font at build, instead of a dot.
+        ++ lib.optionals (boot ? bullets) (
+          let b = boot.bullets; in
+          [
+            (checkClosed "integration.boot.bullets" [ "font" "glyphs" ] b)
+            (if b ? font then fileIn "integration.boot.bullets" b "font" [ ".ttf" ".otf" ]
+            else fail "integration.boot.bullets.font is required")
+            (if builtins.isString (b.glyphs or null) && b.glyphs != "" && builtins.stringLength b.glyphs <= 256 then true
+            else fail "integration.boot.bullets.glyphs must be a non-empty string of glyphs")
+          ]
+        )
+        # Boot menu (D-092): Limine reads JPEG, PNG and BMP wallpapers; an
+        # SVG is rasterized at build (D-102).
         ++ lib.optionals (boot ? menu) (
           [ (checkClosed "integration.boot.menu" [ "wallpaper" "branding" ] menu) ]
           ++ lib.optional (menu ? wallpaper)
-            (fileIn "integration.boot.menu" menu "wallpaper" [ ".jpg" ".jpeg" ".png" ])
+            (fileIn "integration.boot.menu" menu "wallpaper" [ ".jpg" ".jpeg" ".png" ".svg" ])
           ++ lib.optional (menu ? branding)
             (if builtins.isString menu.branding then true
             else fail "integration.boot.menu.branding must be a string")

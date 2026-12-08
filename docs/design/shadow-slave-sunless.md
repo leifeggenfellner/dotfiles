@@ -637,6 +637,11 @@ everything is drawn by shaders and the rune font.
 Order: S5 first (ThreadField), then the splash (1, 2), then the login
 moment (3). Each lands with its own D-number.
 
+Steps 1 and 2 shipped as D-102 (2026-12-08). Changes from the plan:
+`bullets` takes a font file, not a family, because the build has no
+system fonts; the sigil gained curved shadow strings and a faint orbit;
+and the menu SVG amendment went in as planned.
+
 Validate:
 - `rice-boot` builds the Sunless splash; a render of the bullet runes
   and sigil; `plymouthd --debug` with `plymouth --show-splash` and

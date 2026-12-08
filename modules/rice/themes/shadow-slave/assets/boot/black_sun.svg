@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- The black sun of the Soul Sea (Sunless boot sigil, D-102). A mask:
+       the splash recolours every shape to accent.primary and keeps the
+       alpha, so the sun itself is the dark hole inside its corona.
+       Proportions follow soul-sea.frag: the seven cores orbit at 2.4x
+       the sun's radius. -->
+  <defs>
+    <radialGradient id="corona" cx="256" cy="256" r="156" gradientUnits="userSpaceOnUse">
+      <stop offset="0.588" stop-color="#000" stop-opacity="0.95"/>
+      <stop offset="0.659" stop-color="#000" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="256" cy="256" r="92" fill="#000"/>
+    </mask>
+  </defs>
+  <circle cx="256" cy="256" r="156" fill="url(#corona)" mask="url(#hole)"/>
+  <circle cx="256" cy="256" r="92" fill="none" stroke="#000" stroke-width="3"/>
+  <path d="M353.5 256.0Q374.5 236.9 397.9 242.3" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M338.7 307.7Q363.7 350.2 405.6 370.9" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M298.7 343.7Q331.7 363.6 342.4 397.2" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M277.7 351.1Q263.7 375.8 274.3 397.4" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M224.0 348.1Q231.2 396.9 211.5 439.3" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M180.0 317.1Q141.7 321.1 117.6 347.0" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M168.1 298.3Q157.5 324.7 134.0 329.9" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M159.1 245.3Q118.1 217.8 71.4 217.4" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M179.5 195.5Q141.1 191.9 116.8 166.2" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M195.2 179.8Q197.1 151.4 178.2 136.5" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M244.9 159.1Q217.2 118.3 216.6 71.6" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M297.9 168.0Q330.8 147.7 341.2 114.0" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M316.8 179.8Q314.9 151.4 333.8 136.5" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <path d="M348.0 223.6Q396.8 230.6 439.1 210.7" fill="none" stroke="#000" stroke-width="1.4" stroke-opacity="0.35"/>
+  <circle cx="256" cy="256" r="220.8" fill="none" stroke="#000" stroke-width="1.2" stroke-opacity="0.3"/>
+  <circle cx="256.0" cy="35.2" r="13" fill="#000" fill-opacity="0.9"/>
+  <circle cx="428.6" cy="118.3" r="13" fill="#000" fill-opacity="0.9"/>
+  <circle cx="471.3" cy="305.1" r="13" fill="#000" fill-opacity="0.9"/>
+  <circle cx="351.8" cy="454.9" r="13" fill="#000" fill-opacity="0.9"/>
+  <circle cx="160.2" cy="454.9" r="13" fill="#000" fill-opacity="0.9"/>
+  <circle cx="40.7" cy="305.1" r="13" fill="#000" fill-opacity="0.9"/>
+  <circle cx="83.4" cy="118.3" r="13" fill="#000" fill-opacity="0.9"/>
+</svg>

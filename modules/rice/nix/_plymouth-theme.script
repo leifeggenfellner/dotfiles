@@ -15,6 +15,14 @@ fog_raw = Image("fog.png");
 bullet_raw = Image("bullet.png");
 ring_raw = Image("ring.png");
 
+// Rune bullets (D-102): bullet_count glyph images in two tints, or 0
+// for the plain diamond.
+bullet_count = @bulletCount@;
+for (i = 0; i < bullet_count; i++) {
+  rune_ash_raw[i] = Image("rune-ash-" + i + ".png");
+  rune_flame_raw[i] = Image("rune-flame-" + i + ".png");
+}
+
 glow = Sprite();
 sigil = Sprite();
 ring = Sprite();
@@ -63,6 +71,14 @@ fun layout() {
   global.prompt_y = Math.Int(sigil_y + sigil_size + unit * 0.06);
   global.bullet_size = Math.Max(Math.Int(unit * 0.014), 8);
   global.bullet_image = bullet_raw.Scale(bullet_size, bullet_size);
+
+  // Runes stand on one baseline at a height of rune_h.
+  global.rune_h = Math.Max(Math.Int(unit * 0.034), 14);
+  for (i = 0; i < bullet_count; i++) {
+    w = Math.Max(Math.Int(rune_ash_raw[i].GetWidth() * rune_h / rune_ash_raw[i].GetHeight()), 1);
+    global.rune_ash[i] = rune_ash_raw[i].Scale(w, rune_h);
+    global.rune_flame[i] = rune_flame_raw[i].Scale(w, rune_h);
+  }
 }
 
 global.tick = 0;
@@ -120,23 +136,69 @@ fun hide_bullets() {
       bullet_sprite[i].SetOpacity(0);
 }
 
+// Each typed character keeps its rune while it stays; a new character
+// draws a new one, never the same as the one before it. Like the lock,
+// the runes never encode what was typed.
+global.rune_len = 0;
+
+fun pick_runes(count) {
+  if (count < rune_len)
+    global.rune_len = count;
+  for (i = rune_len; i < count; i++) {
+    r = Math.Int(Math.Random() * bullet_count) % bullet_count;
+    if (i > 0 && r == rune_of[i - 1])
+      r = (r + 1 + Math.Int(Math.Random() * (bullet_count - 1))) % bullet_count;
+    global.rune_of[i] = r;
+  }
+  global.rune_len = count;
+}
+
+fun display_runes(count, y) {
+  pick_runes(count);
+  gap = Math.Int(rune_h * 0.28);
+  row = 0;
+  for (i = 0; i < count; i++)
+    row = row + rune_ash[rune_of[i]].GetWidth() + gap;
+  x = Math.Int(W / 2 - (row - gap) / 2);
+  for (i = 0; i < max_bullets; i++) {
+    if (!bullet_sprite[i])
+      global.bullet_sprite[i] = Sprite();
+    if (i < count) {
+      // The newest rune is cut in the flame; the rest are ash.
+      if (i == count - 1)
+        bullet_sprite[i].SetImage(rune_flame[rune_of[i]]);
+      else
+        bullet_sprite[i].SetImage(rune_ash[rune_of[i]]);
+      bullet_sprite[i].SetPosition(x, y, 20);
+      bullet_sprite[i].SetOpacity(1);
+      x = x + rune_ash[rune_of[i]].GetWidth() + gap;
+    } else {
+      bullet_sprite[i].SetOpacity(0);
+    }
+  }
+}
+
 fun display_password_callback(prompt, bullets) {
   y = show_prompt(prompt);
   entry_sprite.SetOpacity(0);
   count = Math.Min(bullets, max_bullets);
-  gap = Math.Int(bullet_size * 0.7);
-  row = count * bullet_size + Math.Max(count - 1, 0) * gap;
-  for (i = 0; i < max_bullets; i++) {
-    // Function-level assignments are local in Plymouth script.
-    if (!bullet_sprite[i])
-      global.bullet_sprite[i] = Sprite();
-    // Set on every call: layout() rescales the image if the display changes.
-    bullet_sprite[i].SetImage(bullet_image);
-    if (i < count) {
-      bullet_sprite[i].SetPosition(Math.Int(W / 2 - row / 2 + i * (bullet_size + gap)), y, 20);
-      bullet_sprite[i].SetOpacity(1);
-    } else {
-      bullet_sprite[i].SetOpacity(0);
+  if (bullet_count > 0) {
+    display_runes(count, y);
+  } else {
+    gap = Math.Int(bullet_size * 0.7);
+    row = count * bullet_size + Math.Max(count - 1, 0) * gap;
+    for (i = 0; i < max_bullets; i++) {
+      // Function-level assignments are local in Plymouth script.
+      if (!bullet_sprite[i])
+        global.bullet_sprite[i] = Sprite();
+      // Set on every call: layout() rescales the image if the display changes.
+      bullet_sprite[i].SetImage(bullet_image);
+      if (i < count) {
+        bullet_sprite[i].SetPosition(Math.Int(W / 2 - row / 2 + i * (bullet_size + gap)), y, 20);
+        bullet_sprite[i].SetOpacity(1);
+      } else {
+        bullet_sprite[i].SetOpacity(0);
+      }
     }
   }
 }

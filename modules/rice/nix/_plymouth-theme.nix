@@ -3,6 +3,9 @@
 #   sigil        single-colour SVG, recoloured to accent.primary
 #   promptLabel  copy shown above the real passphrase/question prompt
 #   font         optional TTF for prompt text (boot.plymouth.font)
+#   bullets      optional { font; glyphs; } (D-102): each typed character
+#                shows one of the glyphs instead of a dot, the newest in
+#                accent.primary and the rest in fg.primary
 # Fog, the full ink ring (D-077), and the bullet glyph are generated
 # here, so a theme only supplies the sigil. Output follows the Plymouth
 # theme layout: share/plymouth/themes/<name>/.
@@ -21,6 +24,33 @@ let
   scriptString = s: lib.replaceStrings [ "\\" "\"" "\n" ] [ "\\\\" "\\\"" " " ] s;
 
   accent = colors.accent.primary;
+  bullets = boot.bullets or null;
+
+  # Each glyph twice (ash and flame), cropped to the band from the
+  # baseline up to the font's ascent, so the script can line them up on
+  # one baseline at any scale.
+  renderBullets = pkgs.writeText "render-bullets.py" ''
+    import sys
+    from PIL import Image, ImageDraw, ImageFont
+
+    import os
+    # The build runs in the C locale: decode the glyphs as UTF-8 by hand.
+    font_path, out = sys.argv[1], sys.argv[3]
+    glyphs = os.fsencode(sys.argv[2]).decode("utf-8")
+    tints = {"ash": sys.argv[4], "flame": sys.argv[5]}
+    size = 160
+    font = ImageFont.truetype(font_path, size)
+    ascent, descent = font.getmetrics()
+    pad = 8
+    for i, ch in enumerate(glyphs):
+        left, _, right, _ = font.getbbox(ch, anchor="ls")
+        w, h = right - left + pad * 2, ascent + pad * 2
+        for name, tint in tints.items():
+            img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            ImageDraw.Draw(img).text((pad - left, pad + ascent), ch, font=font, fill=tint, anchor="ls")
+            img.save(f"{out}/rune-{name}-{i}.png")
+    print(len(glyphs))
+  '';
 
   script = pkgs.replaceVars ./_plymouth-theme.script {
     bgTop = rgb colors.bg.sunken;
@@ -30,6 +60,9 @@ let
     mutedColor = rgb colors.fg.muted;
     promptLabel = scriptString (boot.promptLabel or "");
     font = scriptString (theme.tokens.typography.families.display or "Sans");
+    # Filled in by the build, which counts the glyphs it renders (Nix
+    # strings are bytes, so it can't count characters).
+    bulletCount = "__BULLET_COUNT__";
   };
 
   # Ink ring, full: a soft, wider pass that reads as ink soaking into
@@ -51,7 +84,8 @@ let
 in
 pkgs.runCommand "plymouth-theme-${name}"
 {
-  nativeBuildInputs = [ pkgs.resvg pkgs.imagemagick ];
+  nativeBuildInputs = [ pkgs.resvg pkgs.imagemagick ]
+    ++ lib.optional (bullets != null) (pkgs.python3.withPackages (ps: [ ps.pillow ]));
   passthru = { inherit name; };
 } ''
   dir="$out/share/plymouth/themes/${name}"
@@ -77,8 +111,12 @@ pkgs.runCommand "plymouth-theme-${name}"
   magick -size 32x32 xc:none -fill '${accent}' -draw 'polygon 16,2 30,16 16,30 2,16' "$dir/bullet.png"
 
   resvg ${ringSvg} "$dir/ring.png"
+  bullets=0
+  ${lib.optionalString (bullets != null) ''
+    bullets="$(python3 ${renderBullets} ${bullets.font} ${lib.escapeShellArg bullets.glyphs} "$dir" '${colors.fg.primary}' '${accent}')"
+  ''}
 
-  cp ${script} "$dir/${name}.script"
+  sed "s/__BULLET_COUNT__/$bullets/" ${script} > "$dir/${name}.script"
   cat > "$dir/${name}.plymouth" <<EOF
   [Plymouth Theme]
   Name=${name}

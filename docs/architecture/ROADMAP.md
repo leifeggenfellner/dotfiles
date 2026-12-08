@@ -1625,3 +1625,24 @@ Concretized as D-101; S5 of `docs/design/shadow-slave-sunless.md` (#96).
   with the field running, frozen and with an empty paint.
 - Not yet verified: a real pointer and the cost on the live session.
 - Next: S8b's splash and login moment (they share ThreadField), or S6.
+
+## Phase 87 — Sunless S8b, boot half: the menu and the splash ✅
+
+Concretized as D-102; steps 1–2 of S8b in
+`docs/design/shadow-slave-sunless.md` (#96).
+
+- ✅ `integration.boot.bullets`: glyphs instead of passphrase dots,
+  rendered at build, picked at random per character.
+- ✅ `menu.wallpaper` may be an SVG (rasterized at build).
+- ✅ Sunless: the black sun sigil with seven cores, "[Speak your True
+  Name.]", Elder Futhark runes as you type, the Soul Sea behind the
+  boot menu, Cormorant Garamond in the initrd.
+- Verified: manifest validation with negative cases, `rice-boot` (rune
+  images), lint, theme-switch and query checks; Cyberpunk and LoTM
+  manifests byte-identical; a NixOS VM running the splash with an
+  initrd-like fontconfig (rest, prompt, typing, backspace); the menu
+  wallpaper render; shitbox builds.
+- Not yet verified: a real boot. shitbox boots `rice.theme = "lotm"`
+  with no theme specialisations, so Sunless's boot shows only after
+  switching the configured theme or enabling `rice.specialisations`.
+- Next: S8b step 3, the login moment ("threads" awakening).

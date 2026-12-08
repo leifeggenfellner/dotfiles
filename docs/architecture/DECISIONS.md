@@ -2655,6 +2655,45 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 - Why: the user's idea for Sunless, kept theme-blind so any theme can
   opt in through data.
 
+
+### D-102 — Entering the Spell, boot half: rune bullets and an SVG boot menu
+
+- Date: 2026-12-08 · Status: active · Extends D-044, D-077, D-092 ·
+  Sunless S8b steps 1–2 (#96)
+- `integration.boot.bullets = { font; glyphs; }`: the splash shows one
+  of `glyphs` per typed passphrase character instead of a dot. The
+  build renders each glyph from `font` twice, in `fg.primary` and
+  `accent.primary`, cropped to one baseline band, and writes how many
+  it rendered into the script (Nix strings are bytes, so Nix can't
+  count characters). The script keeps each character's rune while it
+  stays, draws a new one (`Math.Random`, never the same as the one
+  before) for each new character, and cuts the newest in the accent.
+  Like the lock, the runes never encode what was typed. Themes without
+  `bullets` keep the diamond. Validated with closed keys, a required
+  `.ttf`/`.otf` font and a non-empty glyph string; `rice-boot` checks
+  every counted image exists.
+- **D-092 amendment:** `menu.wallpaper` may be an `.svg`; the build
+  rasterizes it with resvg before the usual crop and dimming.
+- Sunless: the sigil is `assets/boot/black_sun.svg`, the Soul Sea's
+  black sun with a corona, curved shadow strings and the seven cores on
+  their orbit (2.4x the sun's radius, as the shader). The label reads
+  "[Speak your True Name.]"; the bullets are the 24 Elder Futhark runes
+  (D-100); the menu is the Soul Sea still, branded "The Nightmare
+  Spell".
+- Fonts: the initrd holds one font, so Sunless commits a static
+  weight-500 instance of Cormorant Garamond Italic, subset to Latin-1
+  (47 kB instead of the 716 kB variable font), named plain "Cormorant
+  Garamond"; and Noto Sans Runic cut to the 24 runes for the build.
+  Both OFL; recipes in `assets/boot/README.md`.
+- Motion stays sprite-sized (D-086): runes and labels only, no new
+  full-screen movement.
+- Verified in a throwaway NixOS VM test: plymouthd with the Sunless
+  theme and an initrd-like fontconfig (the font alone), at rest, at the
+  prompt, after typing, and after backspaces (kept runes stayed, new
+  ones were drawn). Not yet seen on a real boot: shitbox boots LoTM and
+  has no theme specialisations.
+- Why: the user's boot sequence for Sunless (planned in S8b).
+
 ---
 
 ## Legacy imports

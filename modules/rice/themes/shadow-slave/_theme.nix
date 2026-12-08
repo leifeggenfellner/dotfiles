@@ -183,6 +183,26 @@ in
     };
   };
 
+  # Rebuild-time surfaces (D-012), for the configured theme.
+  integration = {
+    # Entering the Spell, boot half (S8b, D-102): the Limine menu over the
+    # Soul Sea, then the black sun with its seven cores while the
+    # passphrase is written in Elder Futhark, one rune per character.
+    boot = {
+      sigil = ./assets/boot/black_sun.svg;
+      promptLabel = "[Speak your True Name.]";
+      font = ./assets/boot/CormorantGaramond-MediumItalic.ttf;
+      bullets = {
+        font = ./assets/boot/NotoSansRunic-Futhark.ttf;
+        glyphs = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
+      };
+      menu = {
+        wallpaper = ./assets/wallpapers/soul_sea.svg;
+        branding = "The Nightmare Spell";
+      };
+    };
+  };
+
   # Per-widget configuration (contracts/widget-contract.md tier 2).
   widgets = {
     # The Spell's weave behind every bar popout (S5, D-101): ash motes

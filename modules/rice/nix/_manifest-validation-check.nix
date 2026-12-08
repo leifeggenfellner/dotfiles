@@ -409,6 +409,12 @@ let
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "zoom" ] lotm.integration.cursor.shapes.move lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "hotspot" ] [ 0.5 1.5 ] lotm))
     (evaluates "lotm" (setAtPath [ "integration" "cursor" "shapes" "move" "svg" ] ../themes/lotm/assets/preview.png lotm))
+    # Rune bullets and an SVG boot menu (D-102).
+    (evaluates "shadow-slave" (setAtPath [ "integration" "boot" "bullets" "glyphs" ] "" sunless))
+    (evaluates "shadow-slave" (setAtPath [ "integration" "boot" "bullets" "font" ] ../themes/shadow-slave/assets/boot/black_sun.svg sunless))
+    (evaluates "shadow-slave" (setAtPath [ "integration" "boot" "bullets" "size" ] 12 sunless))
+    (evaluates "shadow-slave" (removeAtPath [ "integration" "boot" "bullets" "font" ] sunless))
+    (evaluates "shadow-slave" (setAtPath [ "integration" "boot" "menu" "wallpaper" ] ../themes/shadow-slave/assets/boot/README.md sunless))
     # Popout backdrop (D-101).
     (evaluates "shadow-slave" (setAtPath [ "widgets" "bar" "settings" "popoutBackdrop" "kind" ] "sparks" sunless))
     (evaluates "shadow-slave" (setAtPath [ "widgets" "bar" "settings" "popoutBackdrop" "tint" ] "#ffffff" sunless))

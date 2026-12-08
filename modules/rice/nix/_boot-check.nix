@@ -60,6 +60,13 @@ pkgs.runCommand "rice-boot"
       for image in sigil glow fog bullet ring; do
         test -s "$dir/$image.png"
       done
+      # Rune bullets (D-102): every glyph the script counts, in both tints.
+      count="$(sed -n 's/^bullet_count = \([0-9]*\);$/\1/p' "$dir/$name.script")"
+      [ -n "$count" ]
+      for i in $(seq 0 $((count - 1))); do
+        test -s "$dir/rune-ash-$i.png"
+        test -s "$dir/rune-flame-$i.png"
+      done
     done
   done
   for wallpaper in ${lib.escapeShellArgs menuWallpapers}; do

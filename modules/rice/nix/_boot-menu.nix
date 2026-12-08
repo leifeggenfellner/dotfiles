@@ -1,6 +1,7 @@
 # Limine boot-menu style for a rice theme (D-092), built from the
 # theme's `integration.boot.menu` data and colour tokens at rebuild time:
-#   wallpaper  JPEG/PNG behind the menu, darkened here so text reads
+#   wallpaper  JPEG/PNG/SVG behind the menu, darkened here so text reads
+#              (an SVG is rasterized first, D-102)
 #   branding   title at the top of the menu
 # Returns an attrset for `boot.loader.limine.style`. Limine draws the
 # selected entry in reverse video, so its bar is the terminal
@@ -15,10 +16,13 @@ let
 
   # Cropped to 16:10 at 1920 wide (Limine stretches it to the screen)
   # and dimmed toward bg.sunken, with a heavier vignette at the edges.
+  isSvg = lib.hasSuffix ".svg" (lib.toLower (toString menu.wallpaper));
   wallpaper = pkgs.runCommand "boot-menu-${themeName}.jpg"
-    { nativeBuildInputs = [ pkgs.imagemagick ]; }
+    { nativeBuildInputs = [ pkgs.imagemagick ] ++ lib.optional isSvg pkgs.resvg; }
     ''
-      magick ${menu.wallpaper} -resize '1920x1200^' -gravity center -extent 1920x1200 \
+      src=${menu.wallpaper}
+      ${lib.optionalString isSvg "resvg --width 1920 \"$src\" source.png; src=source.png"}
+      magick "$src" -resize '1920x1200^' -gravity center -extent 1920x1200 \
         -fill '${colors.bg.sunken}' -colorize 30% \
         \( -size 1920x1200 radial-gradient:white-black -evaluate pow 1.2 \) \
         -compose Multiply -composite -quality 90 "$out"
