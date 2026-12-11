@@ -146,7 +146,11 @@
   rice = {
     enable = true;
     theme = "lotm";
-    specialisations.enable = false;
+    # Sunless as a boot entry for live testing; base stays LoTM.
+    specialisations = {
+      enable = true;
+      themes = [ "shadow-slave" ];
+    };
     weather.location = { name = "Tromsø"; latitude = 69.65; longitude = 18.96; };
   };
 
