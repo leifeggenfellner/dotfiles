@@ -9,6 +9,7 @@ _: {
         cacert # ca certificates
         claude-code # Claude Code CLI
         dconf2nix # dconf (gnome) files to nix converter
+        feh # lightweight image viewer
         ffmpegthumbnailer # thumbnailer for video files
         gum # glamorous shell scripts
         headsetcontrol # control logitech headsets
