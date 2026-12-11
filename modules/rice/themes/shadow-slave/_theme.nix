@@ -217,8 +217,9 @@ in
     wallpaperScene = {
       kind = "soul-sea";
       tints = { corona = "fg.primary"; core = "accent.primary"; danger = "accent.tertiary"; };
-      # Only over its own still (D-104): the other stills show as they are.
-      stills = [ "soul_sea.png" ];
+      # Over every still (D-109): with Sunless the Soul Sea is always the
+      # wallpaper. soul_sea.png stays first, the lock's still (D-104).
+      stills = [ "soul_sea.png" "crimson_spire.png" ];
     };
     # The first login after a boot always opens on the Soul Sea, where
     # the Spell's greeting is centred (D-096, D-103); the other stills
@@ -294,6 +295,8 @@ in
     # The Spell speaks (S7, D-105). Every label sits beside the real
     # value, never instead of it.
     system.settings.labels = { network = "[THREADS]"; battery = "[ESSENCE]"; };
+    # The 36 px bar has no room for a stacked date (D-109).
+    clock.settings.layout = "inline";
     # The seven ranks of the Awakened, lowest first, beside the OSD's
     # real percentage.
     osd.settings.levels = [ "Dormant" "Awakened" "Ascended" "Transcendent" "Supreme" "Sacred" "Divine" ];

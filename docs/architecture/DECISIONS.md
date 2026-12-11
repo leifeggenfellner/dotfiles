@@ -2904,6 +2904,21 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 
 ---
 
+### D-109 — With Sunless the Soul Sea is always the wallpaper; inline clock
+
+- Date: 2026-12-11 · Status: active · Amends D-104 · Sunless (#96)
+- The Soul Sea scene lists `stills = [ "soul_sea.png" "crimson_spire.png" ]`,
+  so it plays over every Sunless still: the user wants the live Soul Sea
+  whenever Sunless is active. `soul_sea.png` stays first, so the lock
+  still is unchanged (D-104). The Crimson Spire shows only when the live
+  wallpaper pref is off. The governor's gates (battery, fullscreen,
+  reduced motion, covered workspaces) still freeze the scene on its own
+  still frame (D-094).
+- The Sunless clock uses `layout = "inline"` (as LoTM): its 36 px bar
+  clipped the stacked date.
+- Why: the user's notes from the first live session on Sunless.
+
+
 ## Legacy imports
 
 Migrated 2026-07-03 from `.github/ai/plans/arcanum-bar/decisions.md` (now deleted).
