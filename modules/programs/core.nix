@@ -8,6 +8,7 @@ _: {
         brightnessctl # control screen brightness
         cacert # ca certificates
         claude-code # Claude Code CLI
+        typescript-language-server # LSP for Claude Code's typescript-lsp plugin
         dconf2nix # dconf (gnome) files to nix converter
         feh # lightweight image viewer
         ffmpegthumbnailer # thumbnailer for video files
