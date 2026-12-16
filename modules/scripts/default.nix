@@ -11,6 +11,7 @@ _: {
 
       countdown-timer = pkgs.callPackage ./_countdown-timer.nix { inherit pkgs; };
       gen-ssh-key = pkgs.callPackage ./_gen-ssh-key.nix { inherit pkgs; };
+      run-rdp = pkgs.callPackage ./_run-rdp.nix { inherit pkgs; };
       lock-screen = pkgs.callPackage ./_lock-screen.nix {
         inherit pkgs lib;
         monitorPriority = lockPriority;
@@ -31,6 +32,7 @@ _: {
           countdown-timer
           gen-ssh-key
           lock-screen
+          run-rdp
           wallpaper-picker
 
           gum-scripts.system-cleanup
