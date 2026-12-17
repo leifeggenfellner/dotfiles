@@ -2918,6 +2918,33 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
   clipped the stacked date.
 - Why: the user's notes from the first live session on Sunless.
 
+---
+
+### D-110 — Scripts live in real files, not Nix strings
+
+- Date: 2026-12-17 · Status: active · Repo-wide (not rice-only)
+- Any program in a language other than shell, and any shell script over
+  ~40 lines, lives in a sibling `_name.{sh,py}` file next to the `.nix`
+  that packages it. Nix supplies pinned tools through
+  `writeShellApplication.runtimeInputs` and data through env vars or a
+  JSON config file (as `_monitor-control.py` already did). Python store
+  paths go in through placeholders and `substituteInPlace`.
+- New shell wrappers use `writeShellApplication`, not
+  `writeShellScript(Bin)`, so shellcheck runs at build time. Standalone
+  `.sh` files also pass the pre-commit shellcheck and beautysh (4-space)
+  hooks. Silence SC2016 one command at a time, not for the whole file:
+  the `writeShellApplication` header comes before the file's text, so a
+  directive at the top would only cover its first command.
+- Stay inline: short glue, `runCommand`/check build steps, and generated
+  config (theme files, CSS, colour tables), where Nix is the template.
+- First applied to: nix-mcp (`eca/nix-mcp/server.py`, `tests/*.py`),
+  whose built sources stayed byte-identical, and rice-switch
+  (`rice/nix/_rice-switch.sh`); after replacing store paths, its built
+  script differs from the old one only in the header and comments.
+- Why: about 3k lines of embedded scripts got no highlighting or
+  language server, the pre-commit shellcheck never saw them, and
+  `''${` escaping cluttered the shell.
+
 
 ## Legacy imports
 
