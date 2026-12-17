@@ -29,7 +29,7 @@ let
     ${text}
   '';
 
-  system-cleanup = mkGumScript "system-cleanup" (with pkgs; [ gum nix docker sudo coreutils gnugrep ]) ''
+  system-cleanup = mkGumScript "system-cleanup" (with pkgs; [ gum nix nh docker coreutils gnugrep ]) ''
     gum style \
       --border rounded \
       --margin "1" \
@@ -41,8 +41,7 @@ let
       --selected.foreground="$MAUVE" \
       --header="Select cleanup tasks:" \
       "Nix store optimization" \
-      "Nix garbage collection" \
-      "Old generations (older than 3 days)" \
+      "Old generations + garbage (nh clean)" \
       "Docker cleanup" \
       "Clear package cache")
 
@@ -65,12 +64,12 @@ let
         "Nix store optimization")
           gum spin --title "Optimizing Nix store..." -- nix-store --optimise
           ;;
-        "Nix garbage collection")
-          gum spin --title "Running garbage collection..." -- nix-collect-garbage
-          ;;
-        "Old generations (older than 3 days)")
-          gum spin --title "Removing old generations..." -- \
-            /run/wrappers/bin/sudo nix-collect-garbage --delete-older-than 3d
+        "Old generations + garbage (nh clean)")
+          # Same retention as the programs.nh.clean timer (modules/programs/base.nix).
+          # Point nh at the setuid wrapper; a nix-store sudo on PATH would not work.
+          gum spin --title "Removing old generations and garbage..." -- \
+            nh clean all --keep-since 4d --keep 3 \
+              --elevation-strategy /run/wrappers/bin/sudo
           ;;
         "Docker cleanup")
           gum spin --title "Cleaning Docker..." -- docker system prune -af
