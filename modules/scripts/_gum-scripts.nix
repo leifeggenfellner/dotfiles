@@ -37,11 +37,12 @@ let
       --border-foreground "$MAUVE" \
       "$(gum style --foreground "$MAUVE" ' System')  Cleanup"
 
+    # Menu order is run order: collect garbage before optimising what is left.
     TASKS=$(gum choose --no-limit \
       --selected.foreground="$MAUVE" \
-      --header="Select cleanup tasks:" \
-      "Nix store optimization" \
+      --header="Select cleanup tasks (space to select, enter to run):" \
       "Old generations + garbage (nh clean)" \
+      "Nix store optimization" \
       "Docker cleanup" \
       "Clear package cache")
 
@@ -50,6 +51,12 @@ let
       exit 1
     fi
 
+    echo "$(gum style --foreground "$MAUVE" "Selected:")"
+    while IFS= read -r task; do
+      echo "  • $task"
+    done <<< "$TASKS"
+    echo ""
+
     # Check if any task needs sudo
     if echo "$TASKS" | grep -q "Old generations"; then
       echo "$(gum style --foreground "$MAUVE" "") Some tasks require sudo access..."
@@ -57,31 +64,53 @@ let
       while true; do /run/wrappers/bin/sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
     fi
 
-    echo ""
+    nix_used() {
+      df -B1 --output=used /nix | tail -1 | tr -d ' '
+    }
+    before=$(nix_used)
 
+    failed=0
     while IFS= read -r task; do
+      echo ""
+      echo "$(gum style --bold --foreground "$BLUE" "▶ $task")"
       case "$task" in
-        "Nix store optimization")
-          gum spin --title "Optimizing Nix store..." -- nix-store --optimise
-          ;;
         "Old generations + garbage (nh clean)")
           # Same retention as the programs.nh.clean timer (modules/programs/base.nix).
           # Point nh at the setuid wrapper; a nix-store sudo on PATH would not work.
-          gum spin --title "Removing old generations and garbage..." -- \
-            nh clean all --keep-since 4d --keep 3 \
-              --elevation-strategy /run/wrappers/bin/sudo
+          nh clean all --keep-since 4d --keep 3 \
+            --elevation-strategy /run/wrappers/bin/sudo
+          ;;
+        "Nix store optimization")
+          nix-store --optimise
           ;;
         "Docker cleanup")
-          gum spin --title "Cleaning Docker..." -- docker system prune -af
+          docker system prune -af
           ;;
         "Clear package cache")
-          gum spin --title "Clearing cache..." -- rm -rf ~/.cache/nix
+          rm -rf ~/.cache/nix
           ;;
       esac
+      status=$?
+      if [ "$status" -eq 0 ]; then
+        echo "$(gum style --foreground "$GREEN" "✓") $task"
+      else
+        echo "$(gum style --foreground "$RED" "✗") $task (exit $status)"
+        failed=1
+      fi
     done <<< "$TASKS"
 
+    after=$(nix_used)
+    freed=$((before - after))
+    if [ "$freed" -lt 0 ]; then freed=0; fi
+
     echo ""
-    echo "$(gum style --foreground "$GREEN" "") Cleanup completed!"
+    echo "$(gum style --foreground "$MAUVE" "/nix used:") $(numfmt --to=iec "$before") → $(numfmt --to=iec "$after") (freed $(numfmt --to=iec "$freed"))"
+    if [ "$failed" -eq 0 ]; then
+      echo "$(gum style --foreground "$GREEN" "") Cleanup completed!"
+    else
+      echo "$(gum style --foreground "$RED" "✗") Cleanup finished with errors"
+      exit 1
+    fi
   '';
 
   project-launcher = mkGumScript "project-launcher" (with pkgs; [ gum findutils gnused coreutils ]) ''
