@@ -42,7 +42,7 @@ let
       --header="Select cleanup tasks:" \
       "Nix store optimization" \
       "Nix garbage collection" \
-      "Old generations (keep last 3)" \
+      "Old generations (older than 3 days)" \
       "Docker cleanup" \
       "Clear package cache")
 
@@ -68,7 +68,7 @@ let
         "Nix garbage collection")
           gum spin --title "Running garbage collection..." -- nix-collect-garbage
           ;;
-        "Old generations (keep last 3 days)")
+        "Old generations (older than 3 days)")
           gum spin --title "Removing old generations..." -- \
             /run/wrappers/bin/sudo nix-collect-garbage --delete-older-than 3d
           ;;
