@@ -2954,10 +2954,33 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
   as before. `prefs.json` lives in the same directory and now survives
   reboots too (mute, DnD, per-theme wallpapers, launcher history).
 - Scope: the pointer drives Quickshell, Hyprland visuals, wallpaper,
-  lock and HyprFM. Plymouth, the Limine menu and GTK/Qt still follow
-  the booted entry (D-044, D-092).
+  lock and HyprFM. Plymouth and GTK/Qt follow the booted entry (D-044),
+  which D-112 points at the pointer's theme.
 - Why: `/home` is wiped each boot, so the pointer vanished and every
   boot fell back to the default theme.
+
+### D-112 — The default boot entry follows the active theme
+
+- Date: 2026-12-21 · Status: active · Extends D-034, D-111
+- With `rice.specialisations.bootFollowsUser = "<user>"`, a root
+  helper, `rice-boot-entry` (`rice/nix/_rice-boot-entry.py`), rewrites
+  the payload of Limine's top `/NixOS` entry to the matching entry of the
+  current generation: the theme's specialisation, or `Default` for
+  `rice.theme`, a missing pointer, or a theme without a specialisation.
+  So the next boot gets that theme's splash, GTK/Qt and Home Manager
+  chrome as well as its shell. shitbox sets it to `leif`.
+- It runs from a systemd path unit on the user's pointer (each
+  `rice-switch`), at boot, and from `boot.loader.limine.extraInstallCommands`
+  after every rebuild, which would otherwise reset the entry to the base
+  system. It writes only when the entry changes, atomically.
+- The pointer is user-writable, so root only compares it with theme
+  names baked in at build time. If the top entry matches no entry of any
+  generation, the file is left alone. It is refused with
+  `boot.loader.limine.enrollConfig`, whose hash the rewrite would break.
+- The Limine menu itself still wears `rice.theme` (D-092): it is drawn
+  before any entry is chosen.
+- Not live: `rice-switch` still never activates a specialisation; the
+  full chrome changes on the next boot.
 
 
 ## Legacy imports

@@ -84,6 +84,17 @@ _: {
                 default = "rice-";
                 description = "Prefix used for generated NixOS specialisation names.";
               };
+
+              bootFollowsUser = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = ''
+                  User whose active theme (set with rice-switch) picks the
+                  default Limine boot entry: that theme's specialisation, or
+                  the base system for `rice.theme` and themes without one.
+                  Null leaves the boot entry alone.
+                '';
+              };
             };
 
             shared = {

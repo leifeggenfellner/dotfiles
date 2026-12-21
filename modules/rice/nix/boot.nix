@@ -3,7 +3,7 @@
 # menu from `integration.boot.menu` (D-092), and the Linux
 # virtual-console palette from `palette.legacy`. Both follow
 # `rice.theme` and its specialisations (each boot entry carries its own
-# initrd and kernel parameters); neither can follow `rice-switch`. The
+# initrd and kernel parameters). The
 # boot menu runs before any entry is chosen, so it wears the top-level
 # theme only, and only on hosts that boot with Limine.
 # Themes without `integration.boot` keep the host's existing splash.

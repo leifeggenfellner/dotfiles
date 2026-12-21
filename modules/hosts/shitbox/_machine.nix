@@ -150,6 +150,7 @@
     specialisations = {
       enable = true;
       themes = [ "shadow-slave" ];
+      bootFollowsUser = "leif";
     };
     weather.location = { name = "Tromsø"; latitude = 69.65; longitude = 18.96; };
   };

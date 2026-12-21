@@ -24,6 +24,16 @@
       rice-boot =
         import ../rice/nix/_boot-check.nix { inherit pkgs; };
 
+      rice-boot-entry = pkgs.runCommand "rice-boot-entry-check"
+        {
+          nativeBuildInputs = [ pkgs.python3 ];
+          RICE_BOOT_ENTRY_SOURCE = ../rice/nix/_rice-boot-entry.py;
+        }
+        ''
+          python3 ${../rice/nix/_rice-boot-entry_test.py}
+          touch $out
+        '';
+
       # The ornaments plugin still compiles against the pinned Hyprland
       # (D-075); a Hyprland bump that changes its API fails here first.
       rice-ornaments-plugin = self'.packages.rice-ornaments;
