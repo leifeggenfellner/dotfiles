@@ -68,6 +68,10 @@ _: {
             }
             ".config/wallpaper"
             ".cache/wallpaper-thumbs"
+            {
+              directory = ".local/state/rice";
+              mode = "0700";
+            }
             ".cache/fastfetch"
             ".local/share/swww"
           ]

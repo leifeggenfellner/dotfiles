@@ -2945,6 +2945,20 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
   language server, the pre-commit shellcheck never saw them, and
   `''${` escaping cluttered the shell.
 
+### D-111 — The active theme survives reboots
+
+- Date: 2026-12-21 · Status: active
+- `~/.local/state/rice` is persisted under impermanence, so the theme
+  last chosen with `rice-switch` is the one the desktop boots into. With
+  no pointer, the index default (`rice.theme`, LoTM on shitbox) applies,
+  as before. `prefs.json` lives in the same directory and now survives
+  reboots too (mute, DnD, per-theme wallpapers, launcher history).
+- Scope: the pointer drives Quickshell, Hyprland visuals, wallpaper,
+  lock and HyprFM. Plymouth, the Limine menu and GTK/Qt still follow
+  the booted entry (D-044, D-092).
+- Why: `/home` is wiped each boot, so the pointer vanished and every
+  boot fell back to the default theme.
+
 
 ## Legacy imports
 

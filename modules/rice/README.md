@@ -36,7 +36,8 @@ Task-level rules for agents live in `.claude/skills/` (start with
 - At runtime, `rice-switch <name>` flips the active theme
   live via `$XDG_STATE_HOME/rice/active`. It is a per-user transaction covering
   Hyprland visual tokens, the pointer, Quickshell reload, and wallpaper; it never
-  activates a system specialisation.
+  activates a system specialisation. The pointer is persisted, so the
+  chosen theme is the one the desktop boots into (D-111).
 - Shell tools read the active theme with `rice-query` (`active`, `manifest`,
   `get <path>`, `pref <path>`); `rice-terminal` renders the fish greeting and
   command-not-found line from `widgets.terminal.settings` (D-042).
