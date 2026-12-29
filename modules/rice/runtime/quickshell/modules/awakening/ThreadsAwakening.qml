@@ -11,8 +11,6 @@ import "../../components/effects"
 // title surfaces under the ring; after `hold`, threads and ring burst
 // outward and thin as the veil lifts onto the desktop.
 //
-// Timing: Motion.spellGather, Motion.spellWrite, then the theme's hold
-// and lift (AwakeningController adds the first two to its timer).
 // Colours: threads in fg.primary, the flare and title in accent.primary.
 
 Item {
@@ -24,6 +22,7 @@ Item {
     readonly property point centre: Qt.point(width / 2, height * 0.40)
     readonly property real unit: Math.min(width, height)
     readonly property var ring: awakening.ring ?? null
+    property bool opened: false
 
     Rectangle {
         id: veil
@@ -198,53 +197,55 @@ Item {
                 }
             }
         }
-        PauseAnimation {
-            duration: scene.awakening.hold
+        ScriptAction {
+            script: scene.opened = true
         }
-        // Everything bursts outward and thins onto the desktop.
-        ParallelAnimation {
-            NumberAnimation {
-                target: veil
-                property: "opacity"
-                to: 0
-                duration: scene.awakening.lift
-                easing.type: Easing.InOutSine
-            }
-            NumberAnimation {
-                target: threads
-                property: "pull"
-                to: -1.2
-                duration: scene.awakening.lift
-                easing.type: Easing.InCubic
-            }
-            NumberAnimation {
-                target: threads
-                property: "opacity"
-                to: 0
-                duration: scene.awakening.lift
-                easing.type: Easing.InQuad
-            }
-            NumberAnimation {
-                target: runes
-                property: "scale"
-                to: 1.6
-                duration: scene.awakening.lift
-                easing.type: Easing.InCubic
-            }
-            NumberAnimation {
-                targets: [runes, flare]
-                property: "opacity"
-                to: 0
-                duration: scene.awakening.lift * 0.7
-                easing.type: Easing.InQuad
-            }
-            NumberAnimation {
-                target: words
-                property: "opacity"
-                to: 0
-                duration: scene.awakening.lift * 0.45
-                easing.type: Easing.InCubic
-            }
+    }
+
+    // Everything bursts outward and thins onto the desktop.
+    ParallelAnimation {
+        running: scene.opened && ShellState.awakeningLifting
+        NumberAnimation {
+            target: veil
+            property: "opacity"
+            to: 0
+            duration: scene.awakening.lift
+            easing.type: Easing.InOutSine
+        }
+        NumberAnimation {
+            target: threads
+            property: "pull"
+            to: -1.2
+            duration: scene.awakening.lift
+            easing.type: Easing.InCubic
+        }
+        NumberAnimation {
+            target: threads
+            property: "opacity"
+            to: 0
+            duration: scene.awakening.lift
+            easing.type: Easing.InQuad
+        }
+        NumberAnimation {
+            target: runes
+            property: "scale"
+            to: 1.6
+            duration: scene.awakening.lift
+            easing.type: Easing.InCubic
+        }
+        NumberAnimation {
+            targets: [runes, flare]
+            property: "opacity"
+            to: 0
+            duration: scene.awakening.lift * 0.7
+            easing.type: Easing.InQuad
+        }
+        NumberAnimation {
+            target: words
+            property: "opacity"
+            to: 0
+            duration: scene.awakening.lift * 0.45
+            easing.type: Easing.InCubic
         }
     }
 }

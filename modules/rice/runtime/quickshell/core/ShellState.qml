@@ -48,6 +48,7 @@ Item {
     property bool sceneOwnsAtmosphere: false
     property var sceneRunning: ({})
     property var sceneHover: ({})
+    property var sceneReady: ({})
     // Cue names silenced one by one (D-057), from PrefsState.
     property var soundOff: []
     property bool doNotDisturb: false
@@ -115,6 +116,7 @@ Item {
     // null otherwise. Written by modules/awakening's controller; the
     // overlay only reads it.
     property var awakening: null
+    property bool awakeningLifting: false
 
     // Single-open popout (L-002): the widgetId whose popout is up.
     property string activePopout: ""

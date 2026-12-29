@@ -21,6 +21,10 @@ _: {
         PERSIST_FILE="$HOME/.config/wallpaper/current"
         DEFAULT="${wallpaper}"
 
+        WALLPAPER_RESTORED_MARKER="''${XDG_RUNTIME_DIR:-/tmp}/wallpaper-restored-''${HYPRLAND_INSTANCE_SIGNATURE:-none}"
+        rm -f "$WALLPAPER_RESTORED_MARKER"
+        trap 'touch "$WALLPAPER_RESTORED_MARKER"' EXIT
+
         # Start daemon if not running, then wait until it answers
         # (a fixed grace period races a cold multi-monitor boot).
         ${awww}-daemon 2>/dev/null &
@@ -110,6 +114,7 @@ _: {
         fi
 
         ${wallpaper-apply}/bin/wallpaper-apply "$WP" fade 1.0
+        printf '%s\n' "$WP" > "$WALLPAPER_RESTORED_MARKER"
       '';
     in
     {

@@ -1,4 +1,5 @@
 import QtQuick
+import "../../core"
 
 // ── Plate ─────────────────────────────────────────────────────
 // The "plate" wallpaper scene (D-097): motion over a painted still that
@@ -92,7 +93,14 @@ Item {
     // Rendered at renderScale through a layer, then upscaled.
     Item {
         anchors.fill: parent
-        visible: root.ready
+        visible: opacity > 0
+        opacity: root.ready ? 1 : 0
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Motion.awaken.duration
+                easing.type: Motion.awaken.easing
+            }
+        }
         layer.enabled: true
         layer.smooth: true
         layer.textureSize: Qt.size(Math.max(1, Math.round(width * root.renderScale)), Math.max(1, Math.round(height * root.renderScale)))

@@ -2982,6 +2982,32 @@ store` process. The Satchel surface opens on demand, refreshes history, copies
 - Not live: `rice-switch` still never activates a specialisation; the
   full chrome changes on the next boot.
 
+### D-113 — The awakening lifts onto a settled desktop
+
+- Date: 2026-12-29 · Status: active · Amends D-053, D-103 · Extends D-097
+- The login veil (both kinds) no longer lifts on a fixed timer. After
+  its intro and `hold`, `AwakeningController` waits until the desktop
+  is final, then raises `ShellState.awakeningLifting`, which starts the
+  overlay's lift. Final means: `wallpaper-restore` has finished, the
+  persisted still is the one it applied, and every screen's mounted
+  scene reports `ready` (`ShellState.sceneReady`, written by
+  `WallpaperScene`). The wait is capped at 4 s past the hold.
+- `wallpaper-restore` writes `$XDG_RUNTIME_DIR/wallpaper-restored-<Hyprland
+  instance>` naming the still it applied (empty if it failed). Keyed
+  by instance, as the awakening marker, so each login has its own.
+- `Plate` fades in when ready instead of appearing in one frame, so
+  a later still change (the picker) or a timed-out wait does not pop.
+- `awakening status` reports `lifting`, `wallpaperSettled` and
+  `liftReason` (`settled` | `timeout`).
+- Verified under headless sway with LoTM: persisted `amon.jpg` (no
+  plate), the restore simulated at +5 s switching to `hall.jpg`; the veil
+  held past its hold, the hall plate mounted and drew, the lift started
+  with `settled`. A restore after the cap lifts with `timeout`.
+- Why: the shell starts with the previous session's still and the
+  first-login draw (D-096) lands a moment later, so the hall's fog
+  mounted when the restore finished, often during or after the lift. The
+  reveal looked glitchy instead of opening onto the moving painting.
+
 
 ## Legacy imports
 

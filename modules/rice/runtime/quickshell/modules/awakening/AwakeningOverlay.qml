@@ -20,7 +20,6 @@ PanelWindow {
 
     // The fallback only covers the frame between clearing and unload.
     readonly property var awakening: ShellState.awakening ?? ({ kind: "fog", title: "", subtitle: "", hold: 0, lift: 300 })
-    readonly property int hold: awakening.hold
     readonly property int lift: awakening.lift
 
     visible: ShellState.awakening !== null
@@ -61,6 +60,10 @@ PanelWindow {
         id: fogScene
 
         Item {
+            id: fogRoot
+
+            property bool opened: false
+
             Rectangle {
                 id: veil
                 anchors.fill: parent
@@ -122,45 +125,47 @@ PanelWindow {
                     duration: Motion.awaken.duration
                     easing.type: Motion.awaken.easing
                 }
-                PauseAnimation {
-                    duration: overlay.hold
+                ScriptAction {
+                    script: fogRoot.opened = true
                 }
-                ParallelAnimation {
-                    NumberAnimation {
-                        target: veil
-                        property: "opacity"
-                        to: 0
-                        duration: overlay.lift
-                        easing.type: Easing.InOutSine
-                    }
-                    NumberAnimation {
-                        target: fog
-                        property: "opacity"
-                        to: 0
-                        duration: overlay.lift
-                        easing.type: Easing.InQuad
-                    }
-                    NumberAnimation {
-                        target: fog
-                        property: "y"
-                        to: -overlay.height * 0.35
-                        duration: overlay.lift
-                        easing.type: Easing.InOutSine
-                    }
-                    NumberAnimation {
-                        target: words
-                        property: "opacity"
-                        to: 0
-                        duration: overlay.lift * 0.45
-                        easing.type: Easing.InCubic
-                    }
-                    NumberAnimation {
-                        target: words
-                        property: "y"
-                        to: overlay.height * 0.36
-                        duration: overlay.lift
-                        easing.type: Easing.InOutSine
-                    }
+            }
+
+            ParallelAnimation {
+                running: fogRoot.opened && ShellState.awakeningLifting
+                NumberAnimation {
+                    target: veil
+                    property: "opacity"
+                    to: 0
+                    duration: overlay.lift
+                    easing.type: Easing.InOutSine
+                }
+                NumberAnimation {
+                    target: fog
+                    property: "opacity"
+                    to: 0
+                    duration: overlay.lift
+                    easing.type: Easing.InQuad
+                }
+                NumberAnimation {
+                    target: fog
+                    property: "y"
+                    to: -overlay.height * 0.35
+                    duration: overlay.lift
+                    easing.type: Easing.InOutSine
+                }
+                NumberAnimation {
+                    target: words
+                    property: "opacity"
+                    to: 0
+                    duration: overlay.lift * 0.45
+                    easing.type: Easing.InCubic
+                }
+                NumberAnimation {
+                    target: words
+                    property: "y"
+                    to: overlay.height * 0.36
+                    duration: overlay.lift
+                    easing.type: Easing.InOutSine
                 }
             }
         }

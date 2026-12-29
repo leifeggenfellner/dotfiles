@@ -73,7 +73,18 @@ PanelWindow {
         ShellState.sceneHover = next;
     }
 
-    Component.onDestruction: _reportHover(false)
+    function _reportReady(on) {
+        if ((ShellState.sceneReady[screenName] ?? false) === on)
+            return;
+        const next = Object.assign({}, ShellState.sceneReady);
+        next[screenName] = on;
+        ShellState.sceneReady = next;
+    }
+
+    Component.onDestruction: {
+        _reportHover(false);
+        _reportReady(false);
+    }
 
     Loader {
         id: sceneLoader
@@ -81,6 +92,9 @@ PanelWindow {
         anchors.fill: parent
         sourceComponent: sceneWin.spec?.kind === "soul-sea" ? soulSea : sceneWin.plateSpec !== null ? plate : null
     }
+
+    readonly property bool sceneReady: sceneLoader.item?.ready ?? false
+    onSceneReadyChanged: _reportReady(sceneReady)
 
     Rectangle {
         anchors.fill: parent
