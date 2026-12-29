@@ -224,6 +224,7 @@ Item {
     property var themesIndex: ({})       // name → { displayName, manifest, preview, wallpapers }
     property string defaultTheme: ""
     property string pointerName: ""
+    property bool startupPointerResolved: false
 
     readonly property string activeTheme: {
         if (pointerName.length > 0 && themesIndex[pointerName] !== undefined)
@@ -308,8 +309,14 @@ Item {
         id: pointerFile
         path: loader.statePath
         watchChanges: true
-        onLoaded: loader.pointerName = text().trim()
-        onLoadFailed: loader.pointerName = ""
+        onLoaded: {
+            loader.pointerName = text().trim();
+            loader.startupPointerResolved = true;
+        }
+        onLoadFailed: {
+            loader.pointerName = "";
+            loader.startupPointerResolved = true;
+        }
         onFileChanged: reload()
     }
 

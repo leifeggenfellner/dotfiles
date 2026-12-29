@@ -39,7 +39,7 @@ Item {
     // False when the shader failed to load; the caller's still shows.
     readonly property bool ready: sea.status !== ShaderEffect.Error
 
-    readonly property real renderScale: 0.5
+    readonly property real renderScale: running ? 0.5 : 1
     readonly property int frameInterval: 33
 
     // ── Scene state (the prototype's S object) ──

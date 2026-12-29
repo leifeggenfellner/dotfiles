@@ -124,6 +124,35 @@ Item {
         value: governor.sceneMountAllowed
     }
 
+    readonly property int sceneBlackoutTimeoutMs: 6000
+    readonly property bool _newThemeStillPersisted: (ManifestLoader.themesIndex[ManifestLoader.activeTheme]?.wallpapers ?? []).indexOf(WallpaperState.current) !== -1
+
+    function _endBlackout() {
+        if (ShellState.sceneBlackout && governor._newThemeStillPersisted) {
+            ShellState.sceneBlackout = false;
+            sceneBlackoutTimer.stop();
+        }
+    }
+
+    on_NewThemeStillPersistedChanged: governor._endBlackout()
+
+    Connections {
+        target: ManifestLoader
+        function onActiveThemeChanged() {
+            if (!ManifestLoader.startupPointerResolved)
+                return;
+            ShellState.sceneBlackout = true;
+            sceneBlackoutTimer.restart();
+            governor._endBlackout();
+        }
+    }
+
+    Timer {
+        id: sceneBlackoutTimer
+        interval: governor.sceneBlackoutTimeoutMs
+        onTriggered: ShellState.sceneBlackout = false
+    }
+
     // The plate kind draws fog and light over its painting (D-097), so
     // the ambient fog, particles and rain would double it.
     Binding {
@@ -253,6 +282,7 @@ Item {
                     plate: Theme.scenePlateFor(WallpaperState.current)?.still ?? null,
                     ownsAtmosphere: ShellState.sceneOwnsAtmosphere,
                     pref: PrefsState.liveWallpaper,
+                    blackout: ShellState.sceneBlackout,
                     allowed: governor.sceneAllowed,
                     running: ShellState.sceneRunning,
                     hover: ShellState.sceneHover

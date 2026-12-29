@@ -40,7 +40,7 @@ Item {
     readonly property bool hovered: pointer.containsMouse
     readonly property bool ready: plateImage.status === Image.Ready && motionImage.status === Image.Ready && effect.status !== ShaderEffect.Error
 
-    readonly property real renderScale: 0.5
+    readonly property real renderScale: running ? 0.5 : 1
     readonly property int frameInterval: 33
 
     // ── Scene state ──

@@ -51,7 +51,7 @@ PanelWindow {
 
     // Unmaps (and lets SurfaceLoader unload it) when the theme has no
     // scene or the pref is off.
-    visible: ShellState.sceneMounted
+    visible: ShellState.sceneMounted || ShellState.sceneBlackout
 
     WlrLayershell.namespace: "rice-wallpaper"
     WlrLayershell.layer: WlrLayer.Bottom
@@ -80,6 +80,12 @@ PanelWindow {
 
         anchors.fill: parent
         sourceComponent: sceneWin.spec?.kind === "soul-sea" ? soulSea : sceneWin.plateSpec !== null ? plate : null
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: ShellState.sceneBlackout
+        color: "black"
     }
 
     Connections {

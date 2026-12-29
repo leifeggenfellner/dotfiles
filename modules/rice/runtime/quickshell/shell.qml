@@ -73,7 +73,7 @@ ShellRoot {
         model: Quickshell.screens
         SurfaceLoader {
             id: sceneLoader
-            requested: ShellState.sceneMounted
+            requested: ShellState.sceneMounted || ShellState.sceneBlackout
             sourceComponent: WallpaperScene {
                 modelData: sceneLoader.modelData
             }
